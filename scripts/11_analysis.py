@@ -72,8 +72,7 @@ from greenvl.metrics import cider, ptb_tokenize, spice  # noqa: E402
 from greenvl.precision import (CONFIGS, REFERENCE, VARIANTS, config_tag, feature_name, load_decoder,  # noqa: E402
                                variant_name)
 
-RUN = "coco_ViT-L-14_lora8_lr1e-3_s0"
-CHECKPOINT = "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 SPLIT = "test"
 LENGTH_BINS = [("<= 8 words", 0, 8), ("9-10 words", 9, 10), (">= 11 words", 11, 10**6)]
 PREFIX_SAMPLE = 10_000

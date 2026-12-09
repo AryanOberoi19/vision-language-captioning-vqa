@@ -6,7 +6,7 @@ design agreed with Aryan on 3 Oct). Nothing is retrained.
     sudo -v && python scripts/09_evaluate_variants.py
     python scripts/09_evaluate_variants.py --summary-only
 
-Configurations (greenvl/precision.py), all of coco_ViT-L-14_lora8_lr1e-3_s0/epoch_02.pt:
+Configurations (greenvl/precision.py), all of the reference model (greenvl/paths.py REFERENCE_RUN / _CHECKPOINT):
   - fp32: the reference (captions beam 3, answers greedy), scored in step 6b;
   - enc_, dec_ and both_ x fp16, int8, nf4: the encoder, the decoder (mapping network + GPT-2 + adapters) or both
     at reduced precision, captions beam 3;
@@ -40,8 +40,7 @@ from greenvl.precision import (CONFIGS, PRECISIONS, REFERENCE, VARIANTS, config_
                                variant_name)
 
 SCRIPTS = Path(__file__).resolve().parent
-RUN = "coco_ViT-L-14_lora8_lr1e-3_s0"
-CHECKPOINT = "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 SPLIT = "test"
 PAUSED = 130
 def eval_path(run: str, ckpt: str, config: str, decoding: str) -> Path:

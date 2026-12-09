@@ -13,3 +13,11 @@ RESULTS = Path(os.environ.get("GREENVL_RESULTS", IMPL_ROOT / "results"))
 COCO_IMAGES = DATA_ROOT / "coco" / "images"
 FLICKR8K_IMAGES = DATA_ROOT / "flickr8k" / "Flicker8k_Dataset"
 VIZWIZ_IMAGES = DATA_ROOT / "vizwiz" / "images" / "val"
+
+# The trained model that steps 7-11 measure and analyse (08-14, colab/make_bundle.py; each script takes --run and
+# --checkpoint to override). Until 10 Dec 2026: coco_ViT-L-14_lora8_lr1e-3_s0 / epoch_02.pt (3 epochs, constant
+# learning rate). Since then: that run continued for 2 epochs with the learning rate decaying linearly to zero
+# (03_train.py --schedule cooldown; results/reference/coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5.md), selected on
+# Karpathy val. The earlier model's results stay in their own folders (<run>/epoch_02).
+REFERENCE_RUN = "coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5"
+REFERENCE_CHECKPOINT = "epoch_04.pt"

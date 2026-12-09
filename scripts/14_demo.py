@@ -35,7 +35,7 @@ from greenvl.inference import encode_image  # noqa: E402
 from greenvl.measure import CO2_G_PER_KWH, subset  # noqa: E402
 from greenvl.precision import CONFIGS, REFERENCE, load_decoder, load_encoder, variant_name  # noqa: E402
 
-RUN, CHECKPOINT = "coco_ViT-L-14_lora8_lr1e-3_s0", "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 BASELINE_DIR = paths.RESULTS / "baseline" / "showtell_resnet50_s0"
 IDLE_SECONDS = 10
 LABELS = {"fp32": "FP32 (reference)", "enc_fp16": "Encoder FP16", "enc_int8": "Encoder INT8", "enc_nf4": "Encoder NF4",

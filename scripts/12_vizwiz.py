@@ -39,8 +39,7 @@ from greenvl.metrics import cider, ptb_tokenize  # noqa: E402
 from greenvl.precision import CONFIGS, REFERENCE, config_tag, feature_name, variant_name  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
-RUN = "coco_ViT-L-14_lora8_lr1e-3_s0"
-CHECKPOINT = "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 PAUSED = 130
 # the reference and the step-10 frontier configurations (results/analysis/.../frontiers_m4pro.md)
 VIZWIZ_VARIANTS = [(REFERENCE, "beam3"), ("both_fp16", "beam3"), (REFERENCE, "greedy"), ("both_nf4", "beam3"),

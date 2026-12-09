@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from greenvl import paths  # noqa: E402
 from greenvl.measure import subset  # noqa: E402
 
-RUN, CHECKPOINT = "coco_ViT-L-14_lora8_lr1e-3_s0", "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 OUT = paths.PROJECT_ROOT / "colab" / "greenvl_t4_bundle.zip"
 
 

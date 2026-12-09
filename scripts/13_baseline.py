@@ -64,7 +64,7 @@ from greenvl.showtell import ENCODER, MAX_WORDS, ShowTell, Vocab, beam_search, g
 
 SCRIPTS = Path(__file__).resolve().parent
 NAME = "showtell_resnet50_s0"
-REF_RUN, REF_CKPT = "coco_ViT-L-14_lora8_lr1e-3_s0", "epoch_02.pt"  # the FP32 reference model (steps 6-10)
+REF_RUN, REF_CKPT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # the FP32 reference model (greenvl/paths.py)
 EPOCHS, BATCH, LR, DECAY, DECAY_EVERY, CLIP, SEED = 20, 128, 5e-4, 0.8, 3, 1.0, 0
 DECODING = "beam3"  # selection and test decoding, as for the main model
 SPLIT = "test"
@@ -508,19 +508,61 @@ def cost_rows(out: Path, n: int) -> dict:
     return rows
 
 
-def training_totals(log_path: Path, key_energy="train_energy") -> dict:
+def training_totals(log_path: Path, key_energy="train_energy", epochs: dict | None = None) -> dict:
     """Sum over the last entry of each epoch: time, energy incl. idle, above idle."""
-    if not log_path.exists():
+    if epochs is None:
+        if not log_path.exists():
+            return {}
+        epochs = {}
+        for r in (json.loads(ln) for ln in log_path.read_text().splitlines()):
+            if r.get("type") == "epoch":
+                epochs[r["epoch"]] = r
+    if not epochs:
         return {}
-    epochs = {}
-    for r in (json.loads(ln) for ln in log_path.read_text().splitlines()):
-        if r.get("type") == "epoch":
-            epochs[r["epoch"]] = r
     sec = sum(r.get("train_seconds") or 0 for r in epochs.values())
     j = [((r.get(key_energy) or {}).get("total_j")) for r in epochs.values()]
     above = [r.get("train_energy_above_idle_j") for r in epochs.values()]
     return {"epochs": len(epochs), "seconds": sec, "wh": sum(j) / 3600 if j and None not in j else None,
             "wh_above_idle": sum(above) / 3600 if above and None not in above else None, "per_epoch": epochs}
+
+
+def run_training_totals(run: str) -> dict:
+    """training_totals of a trained run. A run started from another run's last.pt (03_train.py --branch-from, the
+    learning-rate cooldown) also counts the epochs it continued: its own epochs plus the earlier run's epochs before
+    --decay-from-epoch."""
+    run_dir = paths.RESULTS / "runs" / run
+    own = training_totals(run_dir / "log.jsonl")
+    cfg = json.loads((run_dir / "config.json").read_text())
+    if not cfg.get("branch_from"):
+        return own
+    base = run_training_totals(cfg["branch_from"]).get("per_epoch") or {}
+    epochs = {e: r for e, r in base.items() if e < cfg["decay_from_epoch"]} | (own.get("per_epoch") or {})
+    return training_totals(run_dir / "log.jsonl", epochs=epochs) | {"branched_from": cfg["branch_from"]}
+
+
+def archive_other_reference(out: Path):
+    """Cost windows measured next to an earlier reference model (energy.jsonl's session records name it) are moved
+    to energy_ref_<run>_<checkpoint>.jsonl, and the summary written from them is copied beside it, so the energy step
+    measures again next to the current reference. Nothing is deleted."""
+    p = out / "energy.jsonl"
+    if not p.exists():
+        return
+    refs = {tuple(r["reference"]) for r in map(json.loads, p.read_text().splitlines()) if r.get("type") == "session"}
+    if not refs or refs == {(REF_RUN, REF_CKPT)}:
+        return
+    if len(refs) > 1:
+        sys.exit(f"{p} mixes sessions next to different reference models {sorted(refs)}; split it by hand")
+    run, ckpt = refs.pop()
+    tag = f"ref_{run}_{Path(ckpt).stem}"
+    target = out / f"energy_{tag}.jsonl"
+    if target.exists():
+        sys.exit(f"{target} exists already; move it before measuring again")
+    for name in ("summary.md", "summary.json"):
+        if (out / name).exists():
+            (out / name.replace("summary", f"summary_{tag}")).write_bytes((out / name).read_bytes())
+    p.rename(target)
+    print(f"cost measurements next to {run} {ckpt} kept as {target.name}; measuring again next to {REF_RUN} "
+          f"{REF_CKPT}", flush=True)
 
 
 def extraction_wh(encoder_slug: str) -> tuple[float | None, float | None]:
@@ -562,7 +604,7 @@ def write_summary(args, out: Path):
     ref_eval = paths.RESULTS / "eval" / REF_RUN / f"{Path(REF_CKPT).stem}_{SPLIT}_{DECODING}.json"
     ref = json.loads(ref_eval.read_text()) if ref_eval.exists() else None
     train = training_totals(out / "log.jsonl")
-    ref_train = training_totals(paths.RESULTS / "runs" / REF_RUN / "log.jsonl")
+    ref_train = run_training_totals(REF_RUN)
     cost = cost_rows(out, args.n)
     step10 = paths.RESULTS / "variants" / REF_RUN / Path(REF_CKPT).stem / "energy.json"
     s10 = next((r for r in json.loads(step10.read_text())["rows"] if r["config"] == REFERENCE
@@ -626,6 +668,9 @@ def write_summary(args, out: Path):
             per = t["wh"] / t["epochs"] if t.get("wh") is not None and t["epochs"] else None
             lines.append(f"| {name} | {f1(ext[0])} ({f1(ext[1])}) | {f1(t.get('wh'))} ({f1(t.get('wh_above_idle'))}) | "
                          f"{f1(t['seconds'] / 3600, 2)} | {t['epochs']} | {f1(per)} |")
+    if ref_train.get("branched_from"):
+        lines.append(f"\nFP32 reference: {REF_RUN} continued {ref_train['branched_from']} (03_train.py --branch-from), "
+                     "so its training counts the epochs of both runs.")
     lines.append("\nIncl. idle: everything the counters recorded; above idle: minus the session's idle power over the "
                  "same time, which also removes a constant background load such as macOS indexing.")
     if train.get("per_epoch"):
@@ -644,7 +689,8 @@ def write_summary(args, out: Path):
                  f"{CO2_G_PER_KWH / 1000:.3f} g. Training Wh: the training steps only (validation decoding excluded), "
                  "as for the reference model; the reference's feature extraction covers its COCO train, val and test "
                  "features at FP32.")
-    write_json(out / "summary.json", {"baseline": out.name, "test": test and test["caption"], "cost": cost,
+    write_json(out / "summary.json", {"baseline": out.name, "reference": [REF_RUN, REF_CKPT],
+                                      "test": test and test["caption"], "cost": cost,
                                       "step10_fp32": s10, "memory": mem, "training": {k: v for k, v in train.items()
                                                                                       if k != "per_epoch"},
                                       "reference_training": {k: v for k, v in ref_train.items() if k != "per_epoch"},
@@ -739,6 +785,7 @@ def main():
             step([__file__, "--part", "train", *passthrough], f"training, {args.epochs} epochs")
         if not (out / f"{SPLIT}_{DECODING}.json").exists():
             step([__file__, "--part", "test", *passthrough], f"Karpathy {SPLIT} evaluation, {DECODING}")
+        archive_other_reference(out)
         if not energy_done(out, args.n, args.repeats):
             step([__file__, "--part", "energy", *passthrough], f"inference cost, {args.repeats} repetitions")
     finally:

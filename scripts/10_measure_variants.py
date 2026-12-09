@@ -66,8 +66,7 @@ from greenvl.measure import (CO2_G_PER_KWH, agreement, mean_sd, measure_idle_che
                              top_processes, warm_file_cache)
 from greenvl.precision import CONFIGS, PRECISIONS, REFERENCE, load_decoder, load_encoder  # noqa: E402
 
-RUN = "coco_ViT-L-14_lora8_lr1e-3_s0"
-CHECKPOINT = "epoch_02.pt"
+RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 SPLIT = "test"
 MEMORY_ITEMS = 20
 WINDOW_ATTEMPTS = 3  # a window whose counters read impossibly (suspect_reading) is measured again

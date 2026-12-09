@@ -46,8 +46,7 @@ from greenvl.lock import RunLock  # noqa: E402
 from greenvl.measure import (CO2_G_PER_KWH, agreement, measure_idle_checked, metal_mb, peak_rss_mb,  # noqa: E402
                              percentile, reference_outputs, subset, system_state, top_processes, warm_file_cache)
 
-REFERENCE_RUN = "coco_ViT-L-14_lora8_lr1e-3_s0"
-REFERENCE_CHECKPOINT = "epoch_02.pt"  # highest validation CIDEr of the 3-epoch reference run (results/reference/)
+REFERENCE_RUN, REFERENCE_CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 
 
 # ---------------------------------------------------------------- one pass
