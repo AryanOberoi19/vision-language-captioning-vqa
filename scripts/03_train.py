@@ -27,6 +27,15 @@ Adding epochs: with the default constant learning rate after warm-up, re-running
 for that much training from the start (same data order, same random state). A --max-steps stop inside an epoch
 saves step_NNNNNN.pt and a "partial" log entry with validation losses. A --schedule linear run decays to zero over
 its planned epochs, so it cannot be extended; train it again under a new name instead.
+
+Learning-rate cooldown: --schedule cooldown keeps the constant rate up to --decay-from-epoch, then decays it linearly
+to zero at --epochs. --branch-from RUN starts such a run, under its own --run-name, from RUN's last.pt; RUN must be a
+finished constant-rate run with exactly --decay-from-epoch epochs and otherwise the same settings, and it is only
+read, never changed. Example (epochs 4 and 5 of the reference run, the rate falling from 1e-3 to 0):
+    python scripts/03_train.py --data coco --encoder ViT-L/14 --lr 1e-3 --run-name ref_cooldown5 --epochs 5 \
+        --schedule cooldown --decay-from-epoch 3 --branch-from coco_ViT-L-14_lora8_lr1e-3_s0 --stop-after-epoch 4
+--stop-after-epoch N ends the session cleanly once N epochs are done (one epoch per start); the same command with a
+larger N continues. --dry-run loads everything, prints the learning-rate plan and exits without training.
 """
 import argparse
 import json
@@ -55,7 +64,7 @@ from greenvl.model import ADAPTATIONS, DECODERS, ENCODERS, TASKS, CaptionVQAMode
 AMP = {"fp32": None, "bf16": torch.bfloat16}
 # Settings that must match for a run to resume.
 RESUME_KEYS = ["data", "tasks", "encoder", "decoder", "adaptation", "rank", "epochs", "batch", "lr", "weight_decay",
-               "warmup_epochs", "schedule", "clip", "amp", "seed", "max_steps"]
+               "warmup_epochs", "schedule", "decay_from_epoch", "clip", "amp", "seed", "max_steps"]
 
 
 def parse_args():
@@ -73,8 +82,16 @@ def parse_args():
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--warmup-epochs", type=float, default=0.2,
                     help="linear warm-up over this share of one epoch (independent of --epochs)")
-    ap.add_argument("--schedule", choices=["constant", "linear"], default="constant",
-                    help="after warm-up: constant (runs can be extended) or linear decay to zero over --epochs")
+    ap.add_argument("--schedule", choices=["constant", "linear", "cooldown"], default="constant",
+                    help="after warm-up: constant (runs can be extended), linear decay to zero over --epochs, or "
+                         "cooldown: constant up to --decay-from-epoch, then linear to zero at --epochs")
+    ap.add_argument("--decay-from-epoch", type=int, default=None,
+                    help="with --schedule cooldown: the epoch count at which the decay starts")
+    ap.add_argument("--branch-from", default=None,
+                    help="with --schedule cooldown: start from this finished constant-rate run's last.pt")
+    ap.add_argument("--stop-after-epoch", type=int, default=None,
+                    help="end this session once this many epochs are done; the same command resumes")
+    ap.add_argument("--dry-run", action="store_true", help="load, print the learning-rate plan, exit without training")
     ap.add_argument("--clip", type=float, default=1.0, help="gradient-norm clipping")
     ap.add_argument("--amp", choices=list(AMP), default="fp32")
     ap.add_argument("--seed", type=int, default=0)
@@ -95,6 +112,13 @@ def parse_args():
         args.tasks = ["caption"] if args.data == "flickr8k" else list(TASKS)
     if args.data == "flickr8k" and "vqa" in args.tasks:
         ap.error("Flickr8k has no VQA questions; use --data coco for the VQA head")
+    if args.schedule == "cooldown":
+        if args.decay_from_epoch is None or not 0 < args.decay_from_epoch < args.epochs:
+            ap.error("--schedule cooldown needs --decay-from-epoch between 1 and --epochs - 1")
+    elif args.decay_from_epoch is not None or args.branch_from:
+        ap.error("--decay-from-epoch and --branch-from go with --schedule cooldown")
+    if args.stop_after_epoch is not None and not 0 < args.stop_after_epoch <= args.epochs:
+        ap.error("--stop-after-epoch must be between 1 and --epochs")
     if args.run_name is None:
         args.run_name = (f"{args.data}_{args.encoder.replace('/', '-')}_{args.adaptation}"
                          f"{args.rank if args.adaptation == 'lora' else ''}_s{args.seed}")
@@ -112,12 +136,15 @@ def load_trainable(model, state):
     assert not unexpected and not (expected - set(state)), "checkpoint does not match this configuration"
 
 
-def lr_lambda(total, warmup, schedule):
+def lr_lambda(total, warmup, schedule, decay_start=None):
+    """Learning-rate factor at a step. cooldown: 1 up to decay_start, then linear to 0 at total."""
     def f(step):
         if step < warmup:
             return (step + 1) / warmup
         if schedule == "constant":
             return 1.0
+        if schedule == "cooldown":
+            return 1.0 if step < decay_start else max(0.0, (total - step) / max(1, total - decay_start))
         return max(0.0, (total - step) / max(1, total - warmup))
     return f
 
@@ -193,6 +220,7 @@ def main():
     last_path = run_dir / "last.pt"
 
     resume = None
+    branching = bool(args.branch_from) and (args.overwrite or not last_path.exists())
     if last_path.exists() and not args.overwrite:
         resume = torch.load(last_path, weights_only=False)
         keys = [k for k in RESUME_KEYS if not (k in ("epochs", "max_steps") and args.schedule == "constant")]
@@ -201,6 +229,23 @@ def main():
             sys.exit(f"{run_dir} holds a run with different settings {diff}; use another --run-name or --overwrite")
         if args.epochs < resume["epoch"]:
             sys.exit(f"{args.run_name} already has {resume['epoch']} epochs; its epoch_NN.pt files hold each one")
+    elif branching:
+        src = paths.RESULTS / "runs" / args.branch_from / "last.pt"
+        if not src.exists():
+            sys.exit(f"--branch-from: {src} not found")
+        resume = torch.load(src, weights_only=False)
+        keys = [k for k in RESUME_KEYS if k not in ("epochs", "max_steps", "schedule", "decay_from_epoch")]
+        diff = {k: (resume["config"].get(k), cfg[k]) for k in keys if resume["config"].get(k) != cfg[k]}
+        if diff:
+            sys.exit(f"--branch-from: {args.branch_from} has different settings {diff}")
+        if (resume["config"].get("schedule") != "constant" or not resume.get("finished")
+                or resume["step_in_epoch"] != 0 or resume["epoch"] != args.decay_from_epoch):
+            sys.exit(f"--branch-from needs a finished constant-rate run of exactly {args.decay_from_epoch} epochs; "
+                     f"{args.branch_from} is {resume['config'].get('schedule')}, epoch {resume['epoch']} "
+                     f"step {resume['step_in_epoch']}, finished={resume.get('finished')}")
+    if args.stop_after_epoch and resume and resume["epoch"] >= args.stop_after_epoch:
+        print(f"{args.run_name} already has {resume['epoch']} epochs; raise --stop-after-epoch to continue")
+        return
 
     torch.manual_seed(args.seed)
     dev = get_device(args.device)
@@ -236,7 +281,8 @@ def main():
     model.train()
     params = model.trainable_parameters()
     opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda(total_steps, warmup, args.schedule))
+    decay_start = args.decay_from_epoch * mixer.steps_per_epoch if args.schedule == "cooldown" else None
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda(total_steps, warmup, args.schedule, decay_start))
     counts = model.parameter_counts()
     print(f"device {dev}; trainable {counts['trainable_total']:,} of {counts['total']:,} parameters")
 
@@ -247,10 +293,19 @@ def main():
         sched.load_state_dict(resume["scheduler"])
         set_rng_state(dev, resume["rng"])
         start_epoch, skip, global_step = resume["epoch"], resume["step_in_epoch"], resume["global_step"]
-        verb = "extending" if resume.get("finished") else "resuming"
+        verb = (f"branching from {args.branch_from}:" if branching
+                else "extending" if resume.get("finished") else "resuming")
         print(f"{verb} {args.run_name} at epoch {start_epoch}, step {skip} of the epoch ({global_step:,} overall), "
-              f"training to {args.epochs} epochs")
-    else:
+              f"training to {args.epochs} epochs"
+              + (f", stopping after epoch {args.stop_after_epoch}" if args.stop_after_epoch else ""))
+    if args.dry_run:
+        f = lr_lambda(total_steps, warmup, args.schedule, decay_start)
+        marks = sorted({global_step, *(e * mixer.steps_per_epoch for e in range(start_epoch, args.epochs + 1))})
+        print("learning rate at step: " + ", ".join(f"{m:,} {args.lr * f(m):.2e}" for m in marks))
+        print(f"optimiser lr now {opt.param_groups[0]['lr']:.2e}, scheduler at step {sched.last_epoch:,}")
+        print("dry run: nothing trained or written")
+        return
+    if not resume or branching:
         (run_dir / "log.jsonl").write_text("")
     (run_dir / "config.json").write_text(json.dumps({**cfg, "parameters": counts, "total_steps": total_steps,
                                                     "warmup_steps": warmup,
@@ -271,7 +326,8 @@ def main():
 
     meter = EnergyMeter(dev.type)
     idle = meter.measure_idle(args.idle_seconds) if meter.available and args.idle_seconds > 0 else None
-    log({"type": "start", "resumed": bool(resume), "from_epoch": start_epoch, "to_epochs": args.epochs,
+    log({"type": "start", "resumed": bool(resume) and not branching,
+         "branched_from": args.branch_from if branching else None, "from_epoch": start_epoch, "to_epochs": args.epochs,
          "device": str(dev), "energy_backend": meter.backend, "energy_counters_live": meter.counters_live,
          "energy_warning": meter.warning, "idle_window": idle})
     idle_w = idle["watts"] if idle else None
@@ -435,6 +491,10 @@ def main():
                 position = [epoch + 1, 0]
                 tot = None
             if done:
+                break
+            if args.stop_after_epoch and epoch + 1 >= args.stop_after_epoch and epoch + 1 < args.epochs:
+                print(f"stopping after epoch {epoch + 1} (--stop-after-epoch); the same command with a larger "
+                      "--stop-after-epoch continues", flush=True)
                 break
     except (KeyboardInterrupt, Exception) as e:
         if tot is not None:
