@@ -1,0 +1,113 @@
+{
+ "run": "coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5",
+ "branched_from": "coco_ViT-L-14_lora8_lr1e-3_s0",
+ "decay_from_epoch": 3,
+ "to_epochs": 5,
+ "reference_rows": [
+  {
+   "epochs": 1,
+   "checkpoint": "epoch_00.pt",
+   "CIDEr": 106.07791124673598,
+   "VQA": 54.71136219087882,
+   "BLEU-4": 32.39688301910279,
+   "SPICE": 19.069795336256405,
+   "CHAIR_i": 7.897397017942886,
+   "CHAIR_s": 11.78,
+   "length": 9.2258,
+   "val_loss_caption": 2.1398,
+   "val_loss_vqa": 1.1261,
+   "train_hours": 2.245833333333333,
+   "train_wh": 44.238665555555556,
+   "sessions": 2
+  },
+  {
+   "epochs": 2,
+   "checkpoint": "epoch_01.pt",
+   "CIDEr": 109.22439799380217,
+   "VQA": 57.379999251749034,
+   "BLEU-4": 32.61513697089613,
+   "SPICE": 19.928037046381426,
+   "CHAIR_i": 6.686815262561391,
+   "CHAIR_s": 9.94,
+   "length": 9.776,
+   "val_loss_caption": 2.0811,
+   "val_loss_vqa": 1.0753,
+   "train_hours": 2.1994166666666666,
+   "train_wh": 46.16322638888889,
+   "sessions": 1
+  },
+  {
+   "epochs": 3,
+   "checkpoint": "epoch_02.pt",
+   "CIDEr": 110.51317882724992,
+   "VQA": 57.70212129148117,
+   "BLEU-4": 33.42069179063641,
+   "SPICE": 19.898329355854216,
+   "CHAIR_i": 6.541353383458646,
+   "CHAIR_s": 9.959999999999999,
+   "length": 9.5222,
+   "val_loss_caption": 2.0649,
+   "val_loss_vqa": 1.0703,
+   "train_hours": 2.184888888888889,
+   "train_wh": 46.86238333333333,
+   "sessions": 1
+  }
+ ],
+ "rows": [
+  {
+   "epochs": 4,
+   "checkpoint": "epoch_03.pt",
+   "CIDEr": 113.58523696074012,
+   "VQA": 60.47850649107711,
+   "BLEU-4": 34.49868672932857,
+   "SPICE": 20.559369612377083,
+   "CHAIR_i": 6.115061409179056,
+   "CHAIR_s": 9.06,
+   "length": 9.57,
+   "val_loss_caption": 2.0287,
+   "val_loss_vqa": 1.0338,
+   "train_hours": 2.184083333333333,
+   "train_wh": 48.097839444444446,
+   "sessions": 1
+  },
+  {
+   "epochs": 5,
+   "checkpoint": "epoch_04.pt",
+   "CIDEr": 115.56626188454699,
+   "VQA": 61.18448127501965,
+   "BLEU-4": 34.87930200356618,
+   "SPICE": 20.895918932835674,
+   "CHAIR_i": 5.844655216611126,
+   "CHAIR_s": 8.780000000000001,
+   "length": 9.689,
+   "val_loss_caption": 2.0057,
+   "val_loss_vqa": 1.0232,
+   "train_hours": 2.1804166666666664,
+   "train_wh": 48.29002333333334,
+   "sessions": 1
+  }
+ ],
+ "checks": [
+  {
+   "epochs": 4,
+   "worse_than_previous": [],
+   "gain_over_reference": {
+    "CIDEr": 3.072058133490202,
+    "VQA": 2.7763851995959428
+   }
+  },
+  {
+   "epochs": 5,
+   "worse_than_previous": [],
+   "gain_over_reference": {
+    "CIDEr": 5.053083057297073,
+    "VQA": 3.4823599835384798
+   }
+  }
+ ],
+ "threshold": {
+  "CIDEr": 1.0,
+  "VQA": 0.5
+ },
+ "time": "2026-12-10T04:36:59"
+}
