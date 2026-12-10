@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Pack what the Colab T4 measurement needs into one zip (run on the Mac; ~330 MB, about a minute).
 
-    python colab/make_bundle.py     # -> DL_NLP Project/colab/greenvl_t4_bundle.zip and a copy of colab_t4.ipynb
+    python colab/make_bundle.py     # -> DL_NLP Project/colab/<run>_<checkpoint>/greenvl_t4_bundle.zip + colab_t4.ipynb
 
-Contents: the code (greenvl/, scripts/, requirements); the trained run's config.json and epoch_02.pt; the step-7
+The model is the reference model in greenvl/paths.py (until 10 Dec 2026 the 3-epoch model, whose bundle is
+DL_NLP Project/colab/greenvl_t4_bundle.zip). Upload both files to My Drive/greenvl_t4_5epoch/ (the notebook's DRIVE).
+Contents: the code (greenvl/, scripts/, requirements); the trained run's config.json and checkpoint; the step-7
 subsets (500 captions + 500 questions, and the 8-item smoke-test subset); the 950 distinct COCO images they use; and the
 Mac's batch-64 test outputs of every configuration, so the T4 run can report how often its outputs match.
 CLIP and GPT-2 are downloaded from the Hugging Face Hub on Colab. Nothing else is needed: 10_measure_variants.py
@@ -20,7 +22,7 @@ from greenvl import paths  # noqa: E402
 from greenvl.measure import subset  # noqa: E402
 
 RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
-OUT = paths.PROJECT_ROOT / "colab" / "greenvl_t4_bundle.zip"
+OUT = paths.PROJECT_ROOT / "colab" / f"{RUN}_{Path(CHECKPOINT).stem}" / "greenvl_t4_bundle.zip"
 
 
 def main():
