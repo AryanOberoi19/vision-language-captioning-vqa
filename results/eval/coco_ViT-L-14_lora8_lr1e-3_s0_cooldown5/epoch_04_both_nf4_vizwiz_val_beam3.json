@@ -1,0 +1,47 @@
+{
+ "run": "coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5",
+ "checkpoint": "epoch_04.pt",
+ "data": "vizwiz",
+ "split": "val",
+ "decoding": "beam3",
+ "precision": "both_nf4",
+ "encoder_precision": "nf4",
+ "decoder_precision": "nf4",
+ "limit": null,
+ "time": "2026-12-10T09:11:14",
+ "device": "mps",
+ "caption": {
+  "images": 7542,
+  "BLEU-4": {
+   "value": 0.14253797155671502,
+   "ci95": [
+    0.13813611096906012,
+    0.14636349027866213
+   ]
+  },
+  "CIDEr": {
+   "value": 0.33971943917036324,
+   "ci95": [
+    0.32988381012762774,
+    0.34880441921543465
+   ]
+  },
+  "SPICE": {
+   "value": 0.0843300121298253,
+   "ci95": [
+    0.08261410438604976,
+    0.08599014910748859
+   ]
+  },
+  "CLIPScore": {
+   "value": 0.6104870137430825,
+   "scorer": "CLIPScore-LAION-B/32",
+   "ci95": [
+    0.6075791724441113,
+    0.6132778983438218
+   ]
+  },
+  "mean_length_words": 10.012728719172634,
+  "decode_seconds": 102.5
+ }
+}

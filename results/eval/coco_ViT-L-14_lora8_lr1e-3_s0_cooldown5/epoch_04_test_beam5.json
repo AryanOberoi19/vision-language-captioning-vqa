@@ -1,0 +1,62 @@
+{
+ "run": "coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5",
+ "checkpoint": "epoch_04.pt",
+ "data": "coco",
+ "split": "test",
+ "decoding": "beam5",
+ "precision": "fp32",
+ "encoder_precision": "fp32",
+ "decoder_precision": "fp32",
+ "limit": null,
+ "time": "2026-12-10T06:02:18",
+ "device": "mps",
+ "caption": {
+  "images": 5000,
+  "BLEU-4": {
+   "value": 0.3389647775799585,
+   "ci95": [
+    0.33143638968465666,
+    0.34592568716509126
+   ]
+  },
+  "CIDEr": {
+   "value": 1.143654754771094,
+   "ci95": [
+    1.123518786732064,
+    1.1647458330790081
+   ]
+  },
+  "SPICE": {
+   "value": 0.2047509862946184,
+   "ci95": [
+    0.2018764322030202,
+    0.20765362138918472
+   ]
+  },
+  "CLIPScore": {
+   "value": 0.7257026879161597,
+   "scorer": "CLIPScore-LAION-B/32",
+   "ci95": [
+    0.7225224687937647,
+    0.7286857838535309
+   ]
+  },
+  "mean_length_words": 9.7366,
+  "decode_seconds": 98.6,
+  "CHAIR_i": {
+   "value": 0.054043340380549684,
+   "ci95": [
+    0.0493137190894442,
+    0.05871604573454867
+   ]
+  },
+  "CHAIR_s": {
+   "value": 0.0784,
+   "ci95": [
+    0.07179,
+    0.0856
+   ]
+  },
+  "object_mentions": 7568
+ }
+}

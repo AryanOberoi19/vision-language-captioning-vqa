@@ -1,0 +1,358 @@
+{
+ "method": "occlusion, 28 px window, stride 14 px, mean-colour fill; map = mean drop in log-probability over the windows covering each pixel, Gaussian-smoothed",
+ "images": [
+  {
+   "image_id": 322586,
+   "caption": "A baby is holding a cell phone in her hand.",
+   "artifact_tokens": [
+    [
+     2,
+     12,
+     10.003335952758789
+    ],
+    [
+     1,
+     14,
+     8.166985511779785
+    ],
+    [
+     4,
+     1,
+     1.4148839712142944
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "baby",
+     "hallucinated": false,
+     "logprob": -0.328019380569458,
+     "max_drop": 0.26770064800095006
+    },
+    {
+     "kind": "word",
+     "word": "cell phone",
+     "hallucinated": false,
+     "logprob": -0.2530089020729065,
+     "max_drop": 0.12591369784997597
+    },
+    {
+     "kind": "answer",
+     "question": "What is the baby holding?",
+     "answer": "phone",
+     "logprob": -0.41382721066474915,
+     "max_drop": 0.1397301617781011
+    }
+   ]
+  },
+  {
+   "image_id": 67881,
+   "caption": "A young boy swinging a baseball bat at a ball.",
+   "artifact_tokens": [
+    [
+     9,
+     13,
+     10.872669219970703
+    ],
+    [
+     10,
+     14,
+     6.824333667755127
+    ],
+    [
+     13,
+     12,
+     1.5787043571472168
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "boy",
+     "hallucinated": false,
+     "logprob": -0.32797670364379883,
+     "max_drop": 0.297674841234727
+    },
+    {
+     "kind": "word",
+     "word": "baseball bat",
+     "hallucinated": false,
+     "logprob": -0.4393424391746521,
+     "max_drop": 0.3079043593759593
+    },
+    {
+     "kind": "answer",
+     "question": "How many people are in the bleachers?",
+     "answer": "2",
+     "logprob": -1.5097100734710693,
+     "max_drop": 0.24527522283429878
+    }
+   ]
+  },
+  {
+   "image_id": 380734,
+   "caption": "A group of people sitting at tables at a restaurant.",
+   "artifact_tokens": [
+    [
+     1,
+     10,
+     10.69795036315918
+    ],
+    [
+     4,
+     13,
+     4.924403190612793
+    ],
+    [
+     10,
+     11,
+     1.467811942100525
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "people",
+     "hallucinated": false,
+     "logprob": -0.06219347566366196,
+     "max_drop": 0.0
+    },
+    {
+     "kind": "word",
+     "word": "tables",
+     "hallucinated": false,
+     "logprob": -0.3532455861568451,
+     "max_drop": 0.18566142217173937
+    },
+    {
+     "kind": "answer",
+     "question": "Are they on a boat?",
+     "answer": "yes",
+     "logprob": -0.1960599273443222,
+     "max_drop": 0.22672028969425267
+    }
+   ]
+  },
+  {
+   "image_id": 225495,
+   "caption": "A man wearing glasses and a tie.",
+   "artifact_tokens": [
+    [
+     9,
+     13,
+     10.77176284790039
+    ],
+    [
+     11,
+     14,
+     9.99352741241455
+    ],
+    [
+     4,
+     14,
+     6.121059894561768
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "man",
+     "hallucinated": false,
+     "logprob": -0.40815985202789307,
+     "max_drop": 0.0628099158945536
+    },
+    {
+     "kind": "word",
+     "word": "tie",
+     "hallucinated": false,
+     "logprob": -0.7490825057029724,
+     "max_drop": 1.1028941693157768
+    },
+    {
+     "kind": "answer",
+     "question": "Is he wearing a bow tie?",
+     "answer": "no",
+     "logprob": -0.19036409258842468,
+     "max_drop": 0.011597405189315558
+    }
+   ]
+  },
+  {
+   "image_id": 562356,
+   "caption": "A group of people riding motorcycles down a street.",
+   "artifact_tokens": [
+    [
+     1,
+     7,
+     10.037635803222656
+    ],
+    [
+     0,
+     8,
+     7.880311012268066
+    ],
+    [
+     0,
+     2,
+     2.015312671661377
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "people",
+     "hallucinated": false,
+     "logprob": -0.5742344260215759,
+     "max_drop": 0.09876608097075107
+    },
+    {
+     "kind": "word",
+     "word": "motorcycles",
+     "hallucinated": false,
+     "logprob": -0.22399044036865234,
+     "max_drop": 0.12855277301006976
+    },
+    {
+     "kind": "answer",
+     "question": "Does the first biker have his left foot on the ground?",
+     "answer": "yes",
+     "logprob": -0.6165227890014648,
+     "max_drop": 0.019485213262368233
+    }
+   ]
+  },
+  {
+   "image_id": 110435,
+   "caption": "A woman with a dog in a bathtub.",
+   "artifact_tokens": [
+    [
+     1,
+     13,
+     9.135631561279297
+    ],
+    [
+     2,
+     13,
+     5.630376815795898
+    ],
+    [
+     6,
+     6,
+     1.5148200988769531
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "woman",
+     "hallucinated": false,
+     "logprob": -1.0524299144744873,
+     "max_drop": 0.0
+    },
+    {
+     "kind": "word",
+     "word": "dog",
+     "hallucinated": false,
+     "logprob": -0.9467154741287231,
+     "max_drop": 0.2190156226148178
+    },
+    {
+     "kind": "answer",
+     "question": "Does the dog like taking a bath?",
+     "answer": "yes",
+     "logprob": -0.1886235475540161,
+     "max_drop": 0.10414537140663428
+    }
+   ]
+  },
+  {
+   "image_id": 478766,
+   "caption": "A plate of food on a table with a fork.",
+   "artifact_tokens": [
+    [
+     13,
+     3,
+     10.874175071716309
+    ],
+    [
+     14,
+     3,
+     6.925915241241455
+    ],
+    [
+     3,
+     0,
+     1.6519320011138916
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "table",
+     "hallucinated": true,
+     "logprob": -0.15642225742340088,
+     "max_drop": 0.014414356239112294
+    },
+    {
+     "kind": "word",
+     "word": "fork",
+     "hallucinated": true,
+     "logprob": -0.37451714277267456,
+     "max_drop": 0.03770358955818463
+    },
+    {
+     "kind": "answer",
+     "question": "How many egg yolks are visible?",
+     "answer": "1",
+     "logprob": -1.378339171409607,
+     "max_drop": 0.07635293680173222
+    }
+   ]
+  },
+  {
+   "image_id": 377738,
+   "caption": "A white plate topped with a hot dog and a cup of milk.",
+   "artifact_tokens": [
+    [
+     1,
+     9,
+     9.78875732421875
+    ],
+    [
+     0,
+     8,
+     8.993552207946777
+    ],
+    [
+     1,
+     10,
+     2.021975040435791
+    ]
+   ],
+   "cells": [
+    {
+     "kind": "word",
+     "word": "cup",
+     "hallucinated": true,
+     "logprob": -2.453866720199585,
+     "max_drop": 0.4452085385874677
+    },
+    {
+     "kind": "word",
+     "word": "hot dog",
+     "hallucinated": false,
+     "logprob": -1.2777823209762573,
+     "max_drop": 0.8171765989435517
+    },
+    {
+     "kind": "answer",
+     "question": "Is this a school lunch?",
+     "answer": "yes",
+     "logprob": -0.36360403895378113,
+     "max_drop": 0.5634783086859347
+    }
+   ]
+  }
+ ],
+ "seed": 0
+}

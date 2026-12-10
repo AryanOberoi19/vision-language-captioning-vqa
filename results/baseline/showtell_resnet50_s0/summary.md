@@ -1,4 +1,4 @@
-# CNN-LSTM baseline (showtell_resnet50_s0) vs the FP32 reference model (coco_ViT-L-14_lora8_lr1e-3_s0 epoch_02.pt)
+# CNN-LSTM baseline (showtell_resnet50_s0) vs the FP32 reference model (coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5 epoch_04.pt)
 
 Karpathy test, beam3. Baseline: frozen ResNet-50, 13,504,886 trained parameters (LSTM decoder), best epoch 18 of 20 by validation CIDEr (91.4). Reference: CLIP ViT-L/14 + mapping network + GPT-2 with LoRA, 33,336,576 trained parameters.
 
@@ -7,23 +7,25 @@ Karpathy test, beam3. Baseline: frozen ResNet-50, 13,504,886 trained parameters 
 | Model | CIDEr [CI] | BLEU-4 | SPICE | CLIPScore | CHAIR_i | CHAIR_s | Words |
 |---|---|---|---|---|---|---|---|
 | Show and Tell (ResNet-50 + LSTM) | 93.1 [91.2, 94.9] | 28.9 [28.2, 29.5] | 17.9 [17.6, 18.2] | 67.9 [67.5, 68.2] | 13.2 [12.5, 14.0] | 18.9 [17.9, 20.1] | 9.9 |
-| FP32 reference | 111.8 [109.8, 113.7] | 33.5 [32.8, 34.2] | 20.0 [19.8, 20.3] | 72.4 [72.1, 72.7] | 6.5 [5.9, 7.0] | 9.8 [8.9, 10.6] | 9.5 |
+| FP32 reference | 115.2 [113.2, 117.3] | 34.4 [33.7, 35.1] | 20.7 [20.5, 21.0] | 73.0 [72.7, 73.3] | 5.7 [5.2, 6.2] | 8.5 [7.7, 9.3] | 9.7 |
 
 ## Inference cost (batch 1, J per caption, mean ± sd over repetitions, this session)
 
 | Model | J above idle | J incl. idle | vs FP32 (incl. idle) | encoder J | decoding J | Latency median ms | p95 ms | Size MiB | Memory MB |
 |---|---|---|---|---|---|---|---|---|---|
-| Show and Tell | 0.1633 ± 0.0047 | 0.1658 ± 0.0052 | 0.095 ± 0.002 | 0.0776 ± 0.0019 | 0.0857 ± 0.0042 | 27 | 30 | 141 | 142 |
-| FP32 reference | 1.7217 ± 0.0476 | 1.7367 ± 0.0450 | 1 | 0.9514 ± 0.0126 | 0.7702 ± 0.0399 | 159 | 178 | 1761 | 1764 |
+| Show and Tell | 0.1628 ± 0.0017 | 0.1643 ± 0.0015 | 0.096 ± 0.001 | 0.0791 ± 0.0007 | 0.0837 ± 0.0010 | 27 | 30 | 141 | 142 |
+| FP32 reference | 1.7102 ± 0.0098 | 1.7190 ± 0.0093 | 1 | 0.9478 ± 0.0012 | 0.7624 ± 0.0086 | 161 | 178 | 1761 | 1764 |
 
-Check against step 10 (other session): FP32 reference 1.8027 ± 0.0230 J above idle there, 1.7217 ± 0.0476 J here; 1.8128 ± 0.0255 vs 1.7367 ± 0.0450 J incl. idle.
+Check against step 10 (other session): FP32 reference 1.7506 ± 0.0236 J above idle there, 1.7102 ± 0.0098 J here; 1.7644 ± 0.0253 vs 1.7190 ± 0.0093 J incl. idle.
 
 ## Training cost
 
 | Model | Feature extraction Wh (above idle) | Training Wh (above idle) | Training h | Epochs | Wh per epoch |
 |---|---|---|---|---|---|
 | Show and Tell | 3.7 (3.5) | 25.4 (23.2) | 1.27 | 20 | 1.3 |
-| FP32 reference | 32.0 (31.6) | 137.3 (136.3) | 6.63 | 3 | 45.8 |
+| FP32 reference | 32.0 (31.6) | 233.7 (230.9) | 10.99 | 5 | 46.7 |
+
+FP32 reference: coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5 continued coco_ViT-L-14_lora8_lr1e-3_s0 (03_train.py --branch-from), so its training counts the epochs of both runs.
 
 Incl. idle: everything the counters recorded; above idle: minus the session's idle power over the same time, which also removes a constant background load such as macOS indexing.
 
