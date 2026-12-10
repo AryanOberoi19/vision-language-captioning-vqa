@@ -43,7 +43,7 @@
   },
   {
    "variant": "both_fp16",
-   "why": "energy frontier",
+   "why": "energy / latency frontier",
    "images": 7542,
    "BLEU-4": {
     "value": 14.106288603162787,
@@ -178,7 +178,7 @@
   },
   {
    "variant": "both_int8",
-   "why": "size / memory frontier",
+   "why": "on no frontier of this model",
    "images": 7542,
    "BLEU-4": {
     "value": 14.113452134132732,
@@ -222,5 +222,5 @@
    }
   }
  ],
- "time": "2026-12-10T09:19:59"
+ "time": "2026-12-10T15:25:20"
 }

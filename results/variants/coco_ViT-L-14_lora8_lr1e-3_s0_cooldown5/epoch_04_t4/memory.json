@@ -1,0 +1,192 @@
+{
+ "fp32": {
+  "config": "fp32",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 1763.16943359375,
+   "metal_mb": 1812.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 1771.29736328125,
+  "peak_metal_mb": 1842.0,
+  "rss_mb": 2045.75390625,
+  "lifetime_peak_rss_mb": 2196.08984375,
+  "size_mb": {
+   "encoder": 1159.5410232543945,
+   "mapper": 123.7939453125,
+   "decoder": 478.0751953125,
+   "total": 1761.4101638793945
+  }
+ },
+ "enc_fp16": {
+  "config": "enc_fp16",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 1185.00537109375,
+   "metal_mb": 1200.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 1193.13330078125,
+  "peak_metal_mb": 1230.0,
+  "rss_mb": 2147.2578125,
+  "lifetime_peak_rss_mb": 2776.08984375,
+  "size_mb": {
+   "encoder": 579.7714920043945,
+   "mapper": 123.7939453125,
+   "decoder": 478.0751953125,
+   "total": 1181.6406326293945
+  }
+ },
+ "enc_int8": {
+  "config": "enc_int8",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 896.10205078125,
+   "metal_mb": 958.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 904.322265625,
+  "peak_metal_mb": 1018.0,
+  "rss_mb": 2364.46875,
+  "lifetime_peak_rss_mb": 2776.16796875,
+  "size_mb": {
+   "encoder": 291.02149200439453,
+   "mapper": 123.7939453125,
+   "decoder": 478.0751953125,
+   "total": 892.8906326293945
+  }
+ },
+ "enc_nf4": {
+  "config": "enc_nf4",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 756.7705078125,
+   "metal_mb": 774.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 764.8984375,
+  "peak_metal_mb": 802.0,
+  "rss_mb": 2346.57421875,
+  "lifetime_peak_rss_mb": 2776.046875,
+  "size_mb": {
+   "encoder": 151.37915802001953,
+   "mapper": 123.7939453125,
+   "decoder": 478.0751953125,
+   "total": 753.2482986450195
+  }
+ },
+ "dec_fp16": {
+  "config": "dec_fp16",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 1468.181640625,
+   "metal_mb": 1488.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 1476.3095703125,
+  "peak_metal_mb": 1514.0,
+  "rss_mb": 2189.90234375,
+  "lifetime_peak_rss_mb": 2364.828125,
+  "size_mb": {
+   "encoder": 1159.5410232543945,
+   "mapper": 61.89697265625,
+   "decoder": 239.03759765625,
+   "total": 1460.4755935668945
+  }
+ },
+ "dec_int8": {
+  "config": "dec_int8",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 1350.4169921875,
+   "metal_mb": 1370.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 1358.5458984375,
+  "peak_metal_mb": 1396.0,
+  "rss_mb": 2251.34765625,
+  "lifetime_peak_rss_mb": 2530.84375,
+  "size_mb": {
+   "encoder": 1159.5410232543945,
+   "mapper": 30.95947265625,
+   "decoder": 158.03759765625,
+   "total": 1348.5380935668945
+  }
+ },
+ "dec_nf4": {
+  "config": "dec_nf4",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 1297.07275390625,
+   "metal_mb": 1308.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 1305.20068359375,
+  "peak_metal_mb": 1354.0,
+  "rss_mb": 2241.4453125,
+  "lifetime_peak_rss_mb": 2537.66015625,
+  "size_mb": {
+   "encoder": 1159.5410232543945,
+   "mapper": 15.983749389648438,
+   "decoder": 118.872802734375,
+   "total": 1294.397575378418
+  }
+ },
+ "both_fp16": {
+  "config": "both_fp16",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 887.439453125,
+   "metal_mb": 896.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 895.5673828125,
+  "peak_metal_mb": 922.0,
+  "rss_mb": 2174.734375,
+  "lifetime_peak_rss_mb": 2817.1953125,
+  "size_mb": {
+   "encoder": 579.7714920043945,
+   "mapper": 61.89697265625,
+   "decoder": 239.03759765625,
+   "total": 880.7060623168945
+  }
+ },
+ "both_int8": {
+  "config": "both_int8",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 482.396484375,
+   "metal_mb": 510.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 490.6171875,
+  "peak_metal_mb": 586.0,
+  "rss_mb": 2285.78515625,
+  "lifetime_peak_rss_mb": 2835.44140625,
+  "size_mb": {
+   "encoder": 291.02149200439453,
+   "mapper": 30.95947265625,
+   "decoder": 158.03759765625,
+   "total": 480.01856231689453
+  }
+ },
+ "both_nf4": {
+  "config": "both_nf4",
+  "items": 40,
+  "loaded": {
+   "tensor_mb": 288.6259765625,
+   "metal_mb": 300.0
+  },
+  "device": "cuda",
+  "peak_tensor_mb": 296.75390625,
+  "peak_metal_mb": 326.0,
+  "rss_mb": 2311.1640625,
+  "lifetime_peak_rss_mb": 2915.94921875,
+  "size_mb": {
+   "encoder": 151.37915802001953,
+   "mapper": 15.983749389648438,
+   "decoder": 118.872802734375,
+   "total": 286.23571014404297
+  }
+ }
+}
