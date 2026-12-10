@@ -41,12 +41,28 @@ from greenvl.precision import CONFIGS, REFERENCE, config_tag, feature_name, vari
 SCRIPTS = Path(__file__).resolve().parent
 RUN, CHECKPOINT = paths.REFERENCE_RUN, paths.REFERENCE_CHECKPOINT  # greenvl/paths.py
 PAUSED = 130
-# the reference and the step-10 frontier configurations (results/analysis/.../frontiers_m4pro.md)
+# the reference and the step-10 frontier configurations of the 3-epoch model (results/analysis/.../frontiers_m4pro.md);
+# the summary labels each by the frontiers of the model checked (why())
 VIZWIZ_VARIANTS = [(REFERENCE, "beam3"), ("both_fp16", "beam3"), (REFERENCE, "greedy"), ("both_nf4", "beam3"),
                    ("both_int8", "beam3")]
 WHY = {REFERENCE: "reference", "both_fp16": "energy frontier", f"{REFERENCE}_greedy": "latency frontier",
        "both_nf4": "size / memory frontier", "both_int8": "size / memory frontier"}
 SURFACE, INK, INK2 = "#ffffff", "#0b0b0b", "#52514e"
+
+
+def why(run: str, ckpt: str, v: str) -> str:
+    """The Mac caption frontiers (step 10, this model's frontiers_m4pro.json) a configuration is on; WHY when the
+    analysis has not been run for this model."""
+    if v == variant_name(REFERENCE, "beam3"):
+        return "reference"
+    f = paths.RESULTS / "analysis" / run / Path(ckpt).stem / "frontiers_m4pro.json"
+    if not f.exists():
+        return WHY.get(v, "")
+    fr = json.loads(f.read_text())["frontiers"]
+    on = [name for key, name in (("captions_energy", "energy"), ("captions_latency", "latency"),
+                                 ("captions_size", "size"), ("captions_memory", "memory"))
+          if any(p["variant"] == v and p["frontier"] for p in fr.get(key, []))]
+    return " / ".join(on) + " frontier" if on else "on no frontier of this model"
 
 
 def eval_path(run, ckpt, config, decoding, data="vizwiz_val") -> Path:
@@ -143,7 +159,7 @@ def write_summary(run: str, ckpt: str, out_dir: Path):
         vz = json.loads(eval_path(run, ckpt, c, d).read_text())["caption"]
         coco_p = eval_path(run, ckpt, c, d, data="test")
         coco = json.loads(coco_p.read_text())["caption"] if coco_p.exists() else {}
-        row = {"variant": v, "why": WHY.get(v, ""), "images": vz["images"]}
+        row = {"variant": v, "why": why(run, ckpt, v), "images": vz["images"]}
         for k in ("BLEU-4", "CIDEr", "SPICE", "CLIPScore"):
             if k in vz:
                 row[k] = {"value": 100 * vz[k]["value"], "ci95": [100 * x for x in vz[k]["ci95"]]}
