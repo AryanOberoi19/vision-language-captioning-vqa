@@ -23,6 +23,12 @@ console*.log
 # Analysis caches (per-image scores, mean prefixes; rebuilt by scripts/11_analysis.py)
 results/analysis/**/cache/
 
+# Word-level test: per-token scores (21 MB; rebuilt by scripts/16_word_level.py --parts scores, ~11 min) and the
+# 32-image check
+results/word_level/**/*.npz
+results/word_level/**/*.npy
+results/word_level/**/*_check/
+
 # PTB-tokenised COCO training captions (34 MB; rebuilt by scripts/13_baseline.py when missing)
 results/baseline/coco_train_ptb.json
 
