@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """VizWiz-Captions zero-shot check (methodology §4: the reference and the frontier configurations, as a check
-against the assistive use case; agreed with Aryan, 4 Oct). Captions only; nothing is trained.
+against the assistive use case; 4 Oct). Captions only; nothing is trained.
 
     open scripts/vizwiz.command                     # ~1 h, no password
     python scripts/12_vizwiz.py --summary-only

@@ -28,7 +28,7 @@
       "images_per_s": 323.4,
       "dim": 512,
       "norm_mean": 10.415,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-B-32/coco_train.pt",
+      "file": "../Datasets/features/ViT-B-32/coco_train.pt",
       "sessions": 2,
       "energy": {
         "seconds": 350.34741295900676,
@@ -49,7 +49,7 @@
       "images_per_s": 74.4,
       "dim": 512,
       "norm_mean": 10.434,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-B-32/coco_val.pt",
+      "file": "../Datasets/features/ViT-B-32/coco_val.pt",
       "sessions": 1,
       "energy": {
         "seconds": 67.19533987500108,
@@ -70,7 +70,7 @@
       "images_per_s": 74.9,
       "dim": 512,
       "norm_mean": 10.427,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-B-32/coco_test.pt",
+      "file": "../Datasets/features/ViT-B-32/coco_test.pt",
       "sessions": 1,
       "energy": {
         "seconds": 66.7994644169994,

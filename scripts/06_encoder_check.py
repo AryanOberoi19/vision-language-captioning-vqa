@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encoder check before the reference run (agreed with Aryan, 2 Oct 2026; rule fixed before any ViT-L/14 result).
+"""Encoder check before the reference run (2 Oct 2026; rule fixed before any ViT-L/14 result).
 
     open scripts/encoder_check.command          # Terminal window: password once, then ~2 h
     sudo -v && python scripts/06_encoder_check.py

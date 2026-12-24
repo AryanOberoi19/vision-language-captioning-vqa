@@ -4,7 +4,7 @@ A frozen ImageNet ResNet-50 gives one 2048-d vector per image (global average po
 is projected to the word-embedding size and fed to a one-layer LSTM as its first input; the start token follows, and
 each later step predicts the next word (teacher forcing in training). Words come from the evaluation's own PTB
 tokenisation of the training captions (lower case, punctuation removed), so generated words are in the form the
-references are scored in. Settings are fixed in advance, not tuned (agreed with Aryan, 5 Oct).
+references are scored in. Settings are fixed in advance, not tuned (5 Oct).
 """
 import json
 from collections import Counter

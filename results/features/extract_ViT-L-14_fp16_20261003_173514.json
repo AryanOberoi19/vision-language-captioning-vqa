@@ -30,7 +30,7 @@
       "images_per_s": 24.0,
       "dim": 768,
       "norm_mean": 18.584,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-L-14_fp16/coco_test.pt",
+      "file": "../Datasets/features/ViT-L-14_fp16/coco_test.pt",
       "sessions": 1,
       "energy": {
         "seconds": 208.61589779199858,

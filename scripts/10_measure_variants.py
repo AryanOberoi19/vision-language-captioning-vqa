@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Step 8b: inference cost of every configuration, measured component by component (methodology §8; design agreed
-with Aryan on 3 Oct: 3 repetitions, more can be added later).
+"""Step 8b: inference cost of every configuration, measured component by component (methodology §8; design fixed
+on 3 Oct: 3 repetitions, more can be added later).
 
     open scripts/variants_energy.command              # Terminal window: password once, then ~2 h
     sudo -v && python scripts/10_measure_variants.py [--repeats 3]

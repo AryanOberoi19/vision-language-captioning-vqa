@@ -27,7 +27,7 @@
       "images_per_s": 107.0,
       "dim": 512,
       "norm_mean": 10.451,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-B-32/flickr8k.pt",
+      "file": "../Datasets/features/ViT-B-32/flickr8k.pt",
       "energy": {
         "seconds": 74.78895224999906,
         "cpu_j": 0.0,

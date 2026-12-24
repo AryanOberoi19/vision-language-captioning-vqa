@@ -20,7 +20,7 @@
       "images_per_s": 22.1,
       "dim": 768,
       "norm_mean": 18.472,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ViT-L-14/vizwiz_val.pt",
+      "file": "../Datasets/features/ViT-L-14/vizwiz_val.pt",
       "sessions": 1,
       "energy": {
         "seconds": 351.0297520410022,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 10: analysis of the inference configurations (methodology §9; plan agreed with Aryan, 3 Oct 2026).
+"""Step 10: analysis of the inference configurations (methodology §9; plan fixed 3 Oct 2026).
 
     open scripts/analysis.command                               # every part, ~45-60 min, no password
     python scripts/11_analysis.py --parts frontier rq3 batch    # selected parts
@@ -14,7 +14,7 @@ Inputs: the step-8 evaluation outputs (results/eval/<run>/, Karpathy test) and c
 Parts (results/analysis/<run>/<checkpoint>/):
   frontier  RQ1. Accuracy-cost frontiers on one platform: CIDEr vs energy per caption (primary); SPICE and CHAIR_i
             vs energy; CIDEr vs latency, size and memory; VQA accuracy vs energy, latency and size. Energy is per item
-            above idle (methodology §8). Dominance (agreed 3 Oct; with one training seed the seed-based rule of §9
+            above idle (methodology §8). Dominance (fixed 3 Oct; with one training seed the seed-based rule of §9
             cannot be used): a dominates b if it is not worse on either axis and better on at least one. An accuracy
             difference counts when the paired 95 % bootstrap interval of the difference (both configurations scored
             on the same resampled test images; 1,000 resamples) excludes zero. A cost difference counts when it
@@ -467,7 +467,7 @@ def part_frontier(D, args, out_dir, M, vqa, W):
         lines.append(f"| {display_name(v)} | {c['value'] / c['cost']:.1f} |" if c else f"| {display_name(v)} | - |")
         lines[-1] += f" {a['value'] / a['cost']:.1f} |" if a else " - |"
     (out_dir / f"frontiers_{slug}.json").write_text(json.dumps(
-        {"platform": args.platform_name, "energy_file": str(args.energy), "energy_basis": args.energy_basis,
+        {"platform": args.platform_name, "energy_file": paths.rel(args.energy), "energy_basis": args.energy_basis,
          "frontiers": results,
          "time": datetime.now().isoformat(timespec="seconds")}, indent=1))
     (out_dir / f"frontiers_{slug}.md").write_text("\n".join(lines) + "\n")

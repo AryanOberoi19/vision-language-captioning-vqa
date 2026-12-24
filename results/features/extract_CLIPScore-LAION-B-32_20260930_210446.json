@@ -18,7 +18,7 @@
       "images_per_s": 75.6,
       "dim": 512,
       "norm_mean": 10.717,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/CLIPScore-LAION-B-32/coco_val.pt",
+      "file": "../Datasets/features/CLIPScore-LAION-B-32/coco_val.pt",
       "sessions": 1,
       "energy": {
         "seconds": 66.16554608300066,

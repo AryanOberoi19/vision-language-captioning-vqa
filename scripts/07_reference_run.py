@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 6: the reference run, one epoch per start (agreed with Aryan, 2 Oct 2026).
+"""Step 6: the reference run, one epoch per start (2 Oct 2026).
 
     open scripts/reference_run.command          # Terminal window: password once, then one more epoch (~1.7-2.3 h)
     sudo -v && python scripts/07_reference_run.py [--encoder ViT-L/14] [--seed 0] [--epochs N]
@@ -42,7 +42,7 @@ SCRIPTS = Path(__file__).resolve().parent
 OUT = paths.RESULTS / "reference"
 PAUSED = 130
 PILOT = "step_004428.pt"
-# Proposed stopping rule (not yet agreed): stop after the first epoch that adds less than both of these.
+# Proposed stopping rule (reported, not applied): stop after the first epoch that adds less than both of these.
 STOP_GAIN = {"CIDEr": 1.0, "VQA": 0.5}
 HINT = "scripts/reference_run.command"
 

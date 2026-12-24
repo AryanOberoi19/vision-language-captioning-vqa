@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Step 8a: accuracy of every inference configuration of the trained model (methodology §6, Table 2; scope of 2 Oct,
-design agreed with Aryan on 3 Oct). Nothing is retrained.
+design fixed on 3 Oct). Nothing is retrained.
 
     open scripts/variants_accuracy.command          # Terminal window: password once, then ~1.5-2 h
     sudo -v && python scripts/09_evaluate_variants.py

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CNN-LSTM baseline (methodology §5): Show and Tell over cached ResNet-50 features, trained once as an external
-reference point at the low-cost end of the captioning frontier. Design agreed with Aryan on 4-5 Oct.
+reference point at the low-cost end of the captioning frontier. Design fixed on 4-5 Oct.
 
     open scripts/baseline.command                   # Terminal window: password once, then ~1.5-2 h
     sudo -v && python scripts/13_baseline.py

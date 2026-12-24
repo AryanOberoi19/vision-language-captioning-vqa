@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Learning-rate selection before the training grid, run end to end (plan agreed 29 Sep 2026).
+"""Learning-rate selection before the training grid, run end to end (plan fixed 29 Sep 2026).
 
     sudo -v && python scripts/04_select_lr.py        # all stages, ~3 h, resumable: re-run to continue
     open scripts/lr_selection.command                # the same in a new Terminal window (or double-click it)
@@ -11,7 +11,7 @@ Stage A  Flickr8k, reference configuration (ViT-B/32, LoRA rank 8), learning rat
          lowest validation loss over those 6 epochs is lower.
 Stage B  Flickr8k, full fine-tuning of GPT-2 at the chosen rate and at the next lower rate, 3 epochs each.
          Reported, not acted on: whether full fine-tuning keeps the shared rate (§5 as written) or gets its own
-         is Aryan's decision.
+         is decided afterwards.
 Stage C  COCO + VQA v2, both heads, a quarter epoch at the chosen rate and at the next lower rate (ViT-B/32 COCO
          features are cached first if missing). The lower rate replaces the chosen one only if its validation loss
          is lower by more than 0.02 on either task, or the chosen rate failed with a non-finite loss. The pilot at

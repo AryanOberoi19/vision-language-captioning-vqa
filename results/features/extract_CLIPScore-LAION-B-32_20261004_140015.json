@@ -20,7 +20,7 @@
       "images_per_s": 103.2,
       "dim": 512,
       "norm_mean": 11.428,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/CLIPScore-LAION-B-32/vizwiz_val.pt",
+      "file": "../Datasets/features/CLIPScore-LAION-B-32/vizwiz_val.pt",
       "sessions": 1,
       "energy": {
         "seconds": 75.08003245900181,

@@ -1,6 +1,6 @@
 # An AI-Based Vision-Language System for Image Captioning and Visual Question Answering
 
-Code for the study in `../Research Paper/Research_Paper.tex`: a unified captioning + VQA model (frozen CLIP encoder, ClipCap mapping network, GPT-2 with one LoRA adapter set per task) and its accuracy-energy trade-offs (Green AI). The Python package is `greenvl` (Green AI, vision-language). Data is read from `../Datasets`; set `GREENVL_DATA` to use another location.
+Code for a unified captioning + VQA model (frozen CLIP encoder, ClipCap mapping network, GPT-2 with one LoRA adapter set per task) and its accuracy-energy trade-offs (Green AI). The Python package is `greenvl` (Green AI, vision-language). Data is read from `../Datasets`; set `GREENVL_DATA` to use another location.
 
 ## Layout
 
@@ -14,7 +14,7 @@ results/        reports and measurements (created on first run)
 
 ## Platform
 
-Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyTorch's MPS backend. Code selects the device through `greenvl/device.py`, so the same scripts run on a CUDA GPU (Colab T4, college H100) or CPU with `--device`. Energy comes from the platform's counters (`greenvl/energy.py`): IOReport on Apple Silicon, NVML on NVIDIA.
+Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyTorch's MPS backend. Code selects the device through `greenvl/device.py`, so the same scripts run on a CUDA GPU (for example a Colab T4) or CPU with `--device`. Energy comes from the platform's counters (`greenvl/energy.py`): IOReport on Apple Silicon, NVML on NVIDIA.
 
 ## Steps
 
@@ -22,7 +22,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 |---|---|---|
 | 1 | `setup_env.sh`, `scripts/00_check_env.py`: environment, capability checks, throughput and grid-cost estimate | done 27 Sep (`results/env/`) |
 | 1b | `scripts/00b_energy_check.py`: energy counters per component, idle vs CPU vs GPU load, optional powermetrics cross-check | done 27 Sep; counters agree with powermetrics within ~3-4 % under load; first window after start-up discarded |
-| 2 | `scripts/01_build_splits.py`: Karpathy splits, reference files, VQA / VQA-CE / VizWiz subsets | done 29 Sep; all counts match datasets.md |
+| 2 | `scripts/01_build_splits.py`: Karpathy splits, reference files, VQA / VQA-CE / VizWiz subsets | done 29 Sep; all counts checked |
 | 3 | `scripts/02_extract_features.py`: CLIP embeddings for the three encoders (139,037 images each), with time and energy | ViT-B/32 Flickr8k and COCO done 30 Sep; ViT-L/14 COCO done 2 Oct; ViT-L/14 VizWiz val at FP32, FP16, INT8 and NF4 done 4-5 Oct; ResNet-50 COCO (baseline) to run |
 | 4 | `greenvl/data.py`, `scripts/03_train.py`: tokenisation, one-task-per-batch mixing, training with resumable checkpoints, validation loss and energy per epoch | f8k_lr1e-4 done 29 Sep (3 epochs) |
 | 4b | `scripts/04_select_lr.py`: learning-rate selection (Flickr8k LoRA sweep, full fine-tuning check, COCO + VQA pilot), rules fixed in advance | done 30 Sep: LoRA and frozen 1e-3, full fine-tuning 3e-4 (`results/lr_selection/summary.md`) |
@@ -40,7 +40,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 ## Running steps 1 and 2 (Mac Terminal)
 
 ```bash
-cd ~/Desktop/Work/STME\ -\ NMIMS/Sem\ 5/DL_NLP\ Project/Implementation
+cd path/to/this/repository
 bash setup_env.sh
 conda activate greenvl
 
@@ -182,7 +182,7 @@ Follows single objects from FP32's captions to each other setting's: which are d
 ## Second platform: Colab T4 (inference cost)
 
 ```bash
-python colab/make_bundle.py     # on the Mac: DL_NLP Project/colab/greenvl_t4_bundle.zip (~280 MB) + colab_t4.ipynb
+python colab/make_bundle.py     # on the Mac: ../colab/<run>_<checkpoint>/greenvl_t4_bundle.zip (~280 MB) + colab_t4.ipynb
 ```
 
 Upload both files to `My Drive/greenvl_t4/` in Google Drive, open `colab_t4.ipynb` in Colab with a T4 runtime and run its cells: GPU check, Drive mount, unpack (code and images on Colab's disk, results on Drive), libraries (Mac versions except PyTorch), energy-counter and INT8/NF4 checks, an 8-item smoke test, then `10_measure_variants.py --label epoch_02_t4` (3 repetitions; roughly 2-4 h). Energy is NVML's board counter, GPU only, so the T4 has its own frontier. A disconnect loses at most one window: re-run cells 1-4 and the measurement cell. Afterwards copy `results/variants/<run>/epoch_02_t4/` from Drive to the Mac and run `11_analysis.py --platform t4 --platform-name "Colab T4" --parts frontier batch --energy results/variants/<run>/epoch_02_t4/energy.json` (the T4 frontier uses the Mac's full-test accuracy; `batch_check_t4.md` scores the T4's batch-1 outputs against it).

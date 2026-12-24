@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Steps 7-10 again, for the reference model in greenvl/paths.py, in one unattended session (agreed with Aryan,
-10 Dec 2026, after switching to the 5-epoch cooldown model). Password once, then about 4.5 h with the Mac idle.
+"""Steps 7-10 again, for the reference model in greenvl/paths.py, in one unattended session (10 Dec 2026,
+after switching to the 5-epoch cooldown model). Password once, then about 4.5 h with the Mac idle.
 
     open scripts/downstream.command               # Terminal window: password once; Mac on AC power, lid open
     python scripts/15_downstream.py --dry-run     # checks and the plan; nothing runs

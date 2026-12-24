@@ -503,7 +503,8 @@ def main():
         if saved:
             save_last(*position, carry=tot if tot is not None and tot["epoch"] == position[0] else None)
         log({"type": "error", "error": f"{type(e).__name__}: {e}", "position": position, "global_step": global_step,
-             "saved": saved, "memory_mb": memory_mb(dev), "traceback": traceback.format_exc()[-4000:]})
+             "saved": saved, "memory_mb": memory_mb(dev),
+             "traceback": traceback.format_exc()[-4000:].replace(f"{paths.IMPL_ROOT}/", "")})
         if saved:
             print(f"\nstopped at epoch {position[0]}, step {position[1]:,} of the epoch; progress saved to last.pt. "
                   "Re-run the same command to resume.", flush=True)

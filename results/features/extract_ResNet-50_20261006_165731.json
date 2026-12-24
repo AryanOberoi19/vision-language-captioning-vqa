@@ -30,7 +30,7 @@
       "images_per_s": 276.0,
       "dim": 2048,
       "norm_mean": 12.772,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ResNet-50/coco_train.pt",
+      "file": "../Datasets/features/ResNet-50/coco_train.pt",
       "sessions": 1,
       "energy": {
         "seconds": 410.4415797919992,
@@ -51,7 +51,7 @@
       "images_per_s": 70.9,
       "dim": 2048,
       "norm_mean": 12.735,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ResNet-50/coco_val.pt",
+      "file": "../Datasets/features/ResNet-50/coco_val.pt",
       "sessions": 1,
       "energy": {
         "seconds": 70.47718745800012,
@@ -72,7 +72,7 @@
       "images_per_s": 71.8,
       "dim": 2048,
       "norm_mean": 12.788,
-      "file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Datasets/features/ResNet-50/coco_test.pt",
+      "file": "../Datasets/features/ResNet-50/coco_test.pt",
       "sessions": 1,
       "energy": {
         "seconds": 69.6106066250004,

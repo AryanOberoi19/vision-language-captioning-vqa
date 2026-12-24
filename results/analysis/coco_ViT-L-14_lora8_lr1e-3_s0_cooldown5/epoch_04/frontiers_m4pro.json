@@ -1,6 +1,6 @@
 {
  "platform": "MacBook Pro M4 Pro",
- "energy_file": "/Users/aryanoberoi/Desktop/Work/STME - NMIMS/Sem 5/DL_NLP Project/Implementation/results/variants/coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5/epoch_04/energy.json",
+ "energy_file": "results/variants/coco_ViT-L-14_lora8_lr1e-3_s0_cooldown5/epoch_04/energy.json",
  "energy_basis": "above",
  "frontiers": {
   "captions_energy": [

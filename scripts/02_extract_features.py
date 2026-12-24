@@ -229,8 +229,8 @@ def main():
             shutil.rmtree(parts)
 
             entry = {"images": len(items), "seconds": round(seconds, 1), "images_per_s": round(len(items) / seconds, 1),
-                     "dim": feats.shape[1], "norm_mean": round(feats.norm(dim=1).mean().item(), 3), "file": str(path),
-                     "sessions": r["sessions"]}
+                     "dim": feats.shape[1], "norm_mean": round(feats.norm(dim=1).mean().item(), 3),
+                     "file": paths.rel(path), "sessions": r["sessions"]}
             if energy and energy["total_j"] is not None:
                 entry["energy"] = energy
                 entry["j_per_image"] = round(energy["total_j"] / len(items), 4)

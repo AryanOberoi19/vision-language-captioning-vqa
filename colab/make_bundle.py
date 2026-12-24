@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Pack what the Colab T4 measurement needs into one zip (run on the Mac; ~330 MB, about a minute).
 
-    python colab/make_bundle.py     # -> DL_NLP Project/colab/<run>_<checkpoint>/greenvl_t4_bundle.zip + colab_t4.ipynb
+    python colab/make_bundle.py     # -> ../colab/<run>_<checkpoint>/greenvl_t4_bundle.zip + colab_t4.ipynb
 
 The model is the reference model in greenvl/paths.py (until 10 Dec 2026 the 3-epoch model, whose bundle is
-DL_NLP Project/colab/greenvl_t4_bundle.zip). Upload both files to My Drive/greenvl_t4_5epoch/ (the notebook's DRIVE).
+../colab/greenvl_t4_bundle.zip). Upload both files to My Drive/greenvl_t4_5epoch/ (the notebook's DRIVE).
 Contents: the code (greenvl/, scripts/, requirements); the trained run's config.json and checkpoint; the step-7
 subsets (500 captions + 500 questions, and the 8-item smoke-test subset); the 950 distinct COCO images they use; and the
 Mac's batch-64 test outputs of every configuration, so the T4 run can report how often its outputs match.
