@@ -12,6 +12,7 @@ Code: `Implementation/` in the DL_NLP Project folder on Aryan's MacBook (package
 - Encoder (2 Oct): ViT-L/14, by the encoder check (rule fixed before results; Step 6a below). Training cost is unchanged (features cached; 145 samples/s for both encoders); the cost is at inference (encoder 27 vs 414 images/s; ~11x energy per image when caching features).
 - Seeds (3 Oct, Aryan): seed 0 only for now; seeds 1 and 2 may be run later. Until then the paper reports one seed as a limitation: training-seed variation is not measured. Consequence for the analysis: inference variants of the one model are compared on the same items (paired bootstrap / Wilcoxon), which needs no seeds; only claims about training (e.g. "3 epochs suffice") rest on one run.
 - Reference model (10 Dec, Aryan): the 3-epoch run continued for 2 epochs with the learning rate decaying to zero (Step 6c) replaces the 3-epoch model for every downstream step and the paper; val CIDEr 115.6 vs 110.5, VQA 61.2 vs 57.7. Set in greenvl/paths.py.
+- Platforms (24 Dec, Aryan): the Mac, and the Colab T4 where a second platform is needed; no dedicated NVIDIA laptop.
 - Training proceeds step by step with Aryan; no training run starts without his go-ahead. Flickr8k runs start 29 Sep.
 
 ## Differences from the Methodology in Research_Paper.tex (as of 29 Sep)
@@ -334,6 +335,24 @@ Not specified in the paper, fixed in code (additions, no contradiction):
   - No frontier configuration differs from FP32 on VizWiz: every paired CIDEr interval includes zero. The precision results carry over to the harder images unchanged. Greedy's COCO loss (-5.7 CIDEr) does not appear on VizWiz (-0.3 [-0.8, +0.3]), and greedy again has the higher CLIPScore (59.8 vs 59.1; 72.9 vs 72.4 on COCO).
   - The six example images (figures/vizwiz_examples, seed 0) show the typical failures: text on objects is not read (a can of chicken and mushrooms becomes "a piece of food"), close-ups of hands become "a person wearing a blue shirt", and colours and objects are guessed ("orange juice" for a white container). Blur is sometimes named ("a blurry picture of a computer screen").
 
+## Step 10c: word-level test (24 Dec)
+
+- Question: Both NF4 leaves CHAIR_i unchanged but changes 59 % of the captions. Which objects change, why, and is it specific to quantization? An object counts once per caption (first mention); FP32 names 7,452, of which 439 are wrong.
+- Code: greenvl/wordlevel.py, scripts/16_word_level.py, word_level.command (a check on 32 images, then the full run; no password). The rules for reading the result stand at the top of the script and were fixed before the run; their thresholds are a choice.
+- Parts:
+  - scores: every token of the 12 settings' saved captions under the FP32 model: margin over the best other token, and log-probability with the image, with the mean prefix (step 10) and with 4 other test images that hold none of the same objects.
+  - samples: 50 captions per image from the FP32 model at temperature 1. Confidence in an object = the share that names it.
+  - noise: captions (beam 3, batch 64) of the FP16 model with the NF4-rounded weights, and with Gaussian noise of the NF4 error's size, in the 195 layers NF4 quantizes (145 encoder, 50 decoder side).
+  - repeats: all 5,000 test images at batch 1, image file to caption, for FP32, Both FP16, Both INT8 and Both NF4.
+- Run (Aryan, 24 Dec 13:28-16:03 IST, 155 min). Checks: FP32 at batch 1 and batch 64 gives the same 5,000 captions; the image contribution of FP32's object words agrees with step 10 (4.43 correct, 3.49 hallucinated); the NF4-rounded weights in FP16 arithmetic give 92.0 % of Both NF4's captions word for word. Objects and changes recounted with separate code (identical); the regressions repeated in statsmodels (confidence explains 82 % instead of 80 %).
+- What changes: Both NF4 drops 39.4 [34.7, 44.1] % of the wrong objects FP32 names and 5.9 [5.4, 6.5] % of the right ones. 590 objects leave (29 % wrong) and 573 come in (31 % wrong), so the rate stays the same.
+- Numerical noise: objects dropped by changing only the batch size (64 to 1), against those dropped by the precision at batch 1: Both NF4 37 against 593, Both INT8 247 against 293, Both FP16 32 against 30. Only NF4's changes are clearly more than numerical noise (LLM.int8 picks its outlier columns per batch, step 8). CHAIR_i at batch 1: FP32 5.71, Both FP16 5.76, Both INT8 5.70, Both NF4 5.74 (batch 64: 5.71, 5.73, 5.62, 5.74).
+- Confidence: under Both NF4 the odds of being dropped are 10.3 times as high for wrong objects as for right ones; 5.2 times once word position, caption length, order and object frequency are allowed for; 1.4 [1.1, 1.8] times once confidence is added. Confidence explains 80 [69, 96] % of the gap (log odds). The explained share still grows with the number of samples used (58 % with 5, 74 % with 20, 82 % with 50; statsmodels version), so part of the rest is probably error in the measure. The image contribution adds nothing after that (AUROC for the dropped objects +0.001 [-0.001, +0.002]).
+- Random noise: the 3 seeds at the NF4 error's size drop 34.7 % of the wrong and 5.8 % of the right objects on average. Log odds ratio, NF4 minus noise: 0.18 [-0.03, 0.40], just inside the +/- 0.41 set beforehand. No evidence that the pattern is specific to quantization; a small NF4-specific part is not excluded.
+- Telling wrong objects from right ones (AUROC, 0.5 = chance): share of the 50 sampled captions 0.935 [0.926, 0.944] (0.91 with 10), word position 0.789, log-probability 0.742, margin 0.685, image contribution 0.567 [0.545, 0.588] against the mean prefix and 0.636 [0.611, 0.661] against other images. The grounding score of step 10 differs between the two groups on average but hardly tells a single wrong object from a right one.
+- Limits: one model, one training seed, 3 noise seeds.
+- Not in git: tokens_*.npz (21 MB, rebuilt by `--parts scores`) and the 32-image check folder.
+
 ## Second platform: Colab T4 (prepared 6 Oct)
 
 - Aryan (6 Oct): run the T4 measurement now, alongside the baseline run on the Mac. Scope: inference cost only, the same 12 configurations and design as step 8 (10_measure_variants.py, 3 repetitions, 500 + 500 items, batch 1), on a free-tier Colab T4. Accuracy is not re-evaluated: the T4 frontier uses the Mac's full-test accuracy, and the batch check scores the T4's batch-1 outputs on the 500-item subset against it.
@@ -455,6 +474,7 @@ Hardware: Apple M4 Pro, 8P + 4E CPU cores, 16-core GPU, 24 GB unified memory, ma
 | 9 CNN-LSTM baseline | done 6 Oct: test CIDEr 93.1, CHAIR_i 13.2; 0.095x FP32's energy per caption (quiet-Mac cross-check); 29 Wh training incl. extraction; on every caption frontier at the low-cost end (results/baseline/, frontiers_m4pro.md) |
 | 10 Analysis (frontiers, grounding score, retention ratios, attribution maps) | done 3 Oct (results/analysis/): energy frontier = FP16 on both parts; hallucinated words less grounded (−0.81 nats) but unaffected by precision; ΔR ≈ 0 (Wilcoxon p = 0.50) |
 | 10b VizWiz zero-shot | done 5 Oct (results/vizwiz/) |
+| 10c Word-level test | done 24 Dec (results/word_level/): NF4 swaps low-confidence objects at an unchanged hallucination rate; confidence explains 80 % of why wrong objects are dropped more often than right ones; random weight noise of the same size does nearly the same; INT8's changes are hardly larger than those of the batch size alone |
 | 11 Gradio demo | done 6 Oct: tested on the Mac through its API (scripts/demo.command) |
 | 12 Paper | Results, Discussion, Conclusion and Abstract drafted 6-7 Oct, read-through 7 Oct; 31 pages (Research Paper/Research_Paper.tex, outside this repo) |
 

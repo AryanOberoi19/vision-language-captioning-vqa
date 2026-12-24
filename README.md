@@ -33,6 +33,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 | 9 | `greenvl/showtell.py`, `scripts/13_baseline.py`: CNN-LSTM baseline (Show and Tell over frozen ResNet-50 features): features, training with validation CIDEr per epoch, Karpathy test evaluation, inference cost next to the FP32 reference | done 6 Oct: test CIDEr 93.1, 0.095x FP32's energy per caption (`results/baseline/showtell_resnet50_s0/summary.md`) |
 | 10 | `greenvl/analysis.py`, `scripts/11_analysis.py`: frontiers with paired-bootstrap dominance (RQ1), CHAIR by length and grounding score (RQ2), retention ratios and Wilcoxon test (RQ3), occlusion maps, batch-1 vs batch-64 check | done 3 Oct (`results/analysis/<run>/epoch_02/`) |
 | 10b | `scripts/12_vizwiz.py`: VizWiz-Captions val zero-shot, FP32 and the step-10 frontier configurations | run 5 Oct (`results/vizwiz/<run>/epoch_02/`) |
+| 10c | `greenvl/wordlevel.py`, `scripts/16_word_level.py`: word-level test: which objects a setting stops naming, how sure the model was of them, and whether random noise in the weights does the same | done 24 Dec (`results/word_level/<run>/epoch_04/word_level.md`) |
 | 8b | `colab/make_bundle.py`, `colab/colab_t4.ipynb`: step-8 inference cost on a Colab T4 (GPU energy only) | done 6 Oct (`results/variants/<run>/epoch_02_t4/`, `frontiers_t4*.md`) |
 | 11 | `scripts/14_demo.py`: local Gradio demo, captions and answers at any configuration with the latency and energy of each request next to the measured averages | done 6 Oct, tested on the Mac |
 
@@ -163,6 +164,20 @@ python scripts/12_vizwiz.py --summary-only
 ```
 
 Captions only, for FP32 and the step-10 frontier configurations (Both FP16: energy; FP32 greedy: latency; Both NF4 and Both INT8: size and memory). Extracts the VizWiz val features at each encoder precision (`02_extract_features.py --precision --sets vizwiz_val`), then scores each configuration with `05_evaluate.py --data vizwiz --split val` on the 7,542 images with at least one usable reference: BLEU-4, CIDEr, SPICE, CLIPScore (no CHAIR: no object annotations). `results/vizwiz/<run>/epoch_02/summary.md` puts each configuration's VizWiz scores next to its Karpathy test scores, with the CIDEr difference to FP32 on VizWiz as a paired bootstrap interval, and `figures/vizwiz_examples` shows six images with the FP32 caption and two references.
+
+## Step 10c: word-level test (Mac Terminal)
+
+```bash
+open scripts/word_level.command                    # a check on 32 images, then ~2.5 h, no password; Ctrl+C pauses, reopen to resume
+python scripts/16_word_level.py --parts report     # tables only, from the saved files
+```
+
+Follows single objects from FP32's captions to each other setting's: which are dropped, which come in, and how many of each are wrong (CHAIR's ground truth; an object counts once per caption). Results: `results/word_level/<run>/<checkpoint>/`: `word_level.md` and `.json`, `objects.csv` (one row per object FP32 names, with every measure and whether each setting dropped it), and the captions behind them. The rules for reading the result are at the top of the script and were fixed before the run. Parts:
+
+- `scores`: every token of the saved captions scored by the FP32 model, with the image, with the mean prefix, and with four other images that hold none of the same objects (`tokens_*.npz`, not in git).
+- `samples`: 50 captions per image sampled from the FP32 model at temperature 1; the share that names an object measures how sure the model is of it.
+- `noise`: captions from the FP16 model with the NF4-rounded weights, and with Gaussian noise as large as the NF4 rounding error, in exactly the layers NF4 quantizes.
+- `repeats`: captions of all 5,000 test images at batch 1 for FP32, Both FP16, Both INT8 and Both NF4; compared with batch 64, they show how much changes through numerical noise alone.
 
 ## Second platform: Colab T4 (inference cost)
 
