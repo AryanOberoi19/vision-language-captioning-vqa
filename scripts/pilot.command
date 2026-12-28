@@ -21,6 +21,4 @@ echo "Pilot, $(date '+%d %b %H:%M'). First the weights."
 "$PY" scripts/17_pilot.py --download || exit 1
 echo "\a\nEnter your Mac password to start the energy meter."
 sudo -v || exit 1
-# Resuming a run that has begun skips the check.
-[ -s results/pilot/qwen3-vl-2b/energy.jsonl ] || set -- --check-first "$@"
-"$PY" scripts/17_pilot.py "$@" 2>&1 | tee -ia $LOG
+"$PY" scripts/17_pilot.py --check-first "$@" 2>&1 | tee -ia $LOG  # resuming skips the check

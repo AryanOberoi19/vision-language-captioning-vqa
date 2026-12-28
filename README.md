@@ -38,7 +38,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 | 15 | `scripts/15_downstream.py`: steps 7, 8, 10 and 10b and the baseline's cost again for the 5-epoch model, in one session | done 10 Dec: test CIDEr 115.2, VQA accuracy 61.1 (`results/*/<run>_cooldown5/epoch_04/`); the 3-epoch results stay under `epoch_02` |
 | 8b | `colab/make_bundle.py`, `colab/colab_t4.ipynb`: step-8 inference cost on a Colab T4 (GPU energy only) | done 6 Oct for the 3-epoch model (`results/variants/<run>/epoch_02_t4/`) and 10 Dec for the 5-epoch model (`epoch_04_t4/`); `frontiers_t4*.md` |
 | 11 | `scripts/14_demo.py`: local Gradio demo, captions and answers at any configuration with the latency and energy of each request next to the measured averages | done 6 Oct, tested on the Mac |
-| 12 | `greenvl/vlm.py`, `scripts/17_pilot.py`: pilot on an outside model, Qwen3-VL-2B, at 16 and 4 bits in PyTorch and llama.cpp | first session done 28 Dec (`results/pilot/qwen3-vl-2b/pilot.md`) |
+| 12 | `greenvl/vlm.py`, `scripts/17_pilot.py`: pilot on an outside model, Qwen3-VL-2B, at 16 and 4 bits in PyTorch and llama.cpp | first session done 28 Dec (`results/pilot/qwen3-vl-2b/pilot.md`); second session, with one processor thread in llama.cpp, to run |
 
 ## Running steps 1 and 2 (Mac Terminal)
 
@@ -187,12 +187,13 @@ Follows single objects from FP32's captions to each other setting's: which are d
 ```bash
 brew install llama.cpp                             # once
 open scripts/pilot.command                         # 9.6 GB of weights (once), password, a check on 4 pictures, then ~1.5 h; Ctrl+C pauses, reopen to resume
+open scripts/pilot_threads.command                 # second session, one processor thread in llama.cpp: password, check, ~1.5 h
 python scripts/17_pilot.py --parts report          # tables only, from the saved files
 ```
 
 Qwen3-VL-2B-Instruct in PyTorch (FP16, and NF4 from bitsandbytes) and in llama.cpp (its F16 and Q4_K_M files), greedy decoding, one picture at a time; only the language part changes precision. It asks whether both programs give the same answers at 16 bits, whether 4 bits save energy per token in each, and how long one setting takes. The rules for reading the result are at the top of the script and were fixed before the run. Results: `results/pilot/qwen3-vl-2b/`: `pilot.md` and `.json`, `energy.jsonl` (every window), `captions.jsonl` (every answer), `sessions.jsonl` (software and weight versions).
 
-llama.cpp's energy per picture is too high in this first session. It ran with its default of 8 processor threads, which work for 1.4 processor-seconds while one picture is read; with one thread it is 0.03, at the same speed and with the same answers. The energy per token is not affected.
+llama.cpp's energy per picture is too high in this first session. It ran with its default of 8 processor threads, which work for 1.4 processor-seconds while one picture is read; with one thread it is 0.03, at the same speed and with the same answers. The energy per token is not affected. The second session repeats everything with one thread; its results go to `one_thread/`.
 
 ## Second platform: Colab T4 (inference cost)
 

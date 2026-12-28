@@ -184,12 +184,14 @@ def find_server() -> str:
     return path
 
 
-def server_command(server: str, model: str, image_part: str, port: int) -> list[str]:
+def server_command(server: str, model: str, image_part: str, port: int, threads: int | None = None) -> list[str]:
     """One request at a time, everything on the GPU, reachable from this machine only, and every prompt cache off: with
-    a cache, a repeated picture would skip the work that is to be measured."""
-    return [server, "-m", str(model), "--mmproj", str(image_part), "-c", str(CONTEXT), "-np", "1", "-ngl", "999",
+    a cache, a repeated picture would skip the work that is to be measured. `threads`: processor threads; None leaves
+    llama.cpp's default (8 on the M4 Pro)."""
+    command = [server, "-m", str(model), "--mmproj", str(image_part), "-c", str(CONTEXT), "-np", "1", "-ngl", "999",
             "--no-cache-prompt", "--cache-ram", "0", "--ctx-checkpoints", "0", "--no-webui", "--host", "127.0.0.1",
             "--port", str(port)]
+    return command + (["-t", str(threads), "-tb", str(threads)] if threads else [])
 
 
 def server_version(server: str) -> str:
@@ -198,13 +200,13 @@ def server_version(server: str) -> str:
 
 
 class LlamaRunner:
-    def __init__(self, spec: dict, precision: str, log: Path, start_seconds: float = 300):
+    def __init__(self, spec: dict, precision: str, log: Path, threads: int | None = None, start_seconds: float = 300):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         self.log = Path(log)
         self._out = open(self.log, "w")
-        command = server_command(find_server(), locate(spec, precision), locate(spec, "image"), self.port)
+        command = server_command(find_server(), locate(spec, precision), locate(spec, "image"), self.port, threads)
         self.proc = subprocess.Popen(command, stdout=self._out, stderr=subprocess.STDOUT, start_new_session=True)
         atexit.register(self.close)
         t0 = time.monotonic()

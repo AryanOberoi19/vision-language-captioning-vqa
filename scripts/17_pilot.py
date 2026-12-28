@@ -7,6 +7,7 @@
     sudo -v && python scripts/17_pilot.py            # full run; finished work is skipped, so it also resumes
                                                      # (--check-first: the check, then the full run if it passes)
     python scripts/17_pilot.py --parts report        # tables only
+    open scripts/pilot_threads.command               # second session: llama.cpp with one processor thread, own folder
 
 Three questions, to be settled before any larger run:
   1. Do the two runtimes give the same answers at 16 bits? If not, their inputs differ and must be fixed first.
@@ -40,6 +41,12 @@ How the result will be read, fixed on 24 Dec 2026, before the run (thresholds ar
 
 If FP16 overflows in PyTorch (infinite scores), the 16-bit setting becomes BF16 there, and FP32 the comparison; the
 choice is tested once and kept in setup.json. INT8 is available with --precisions 8bit 4bit (1.8 GB more).
+
+Second session (--label one_thread --threads 1), added on 28 Dec 2026 after the first. The first session ran llama.cpp
+with its default of 8 processor threads. They work for 1.4 processor-seconds while one picture is read, against 0.03 with
+one thread, at the same speed and with the same answers; that raised llama.cpp's energy per picture. The second session
+repeats everything with one thread, and waits up to 3 minutes before an energy window while other programs are busy
+(macOS ran its malware scan during the first session). The rules above stay as they are.
 """
 import argparse
 import io
@@ -123,6 +130,17 @@ def background_cpu(names: list[str] | None = None) -> float:
     return total
 
 
+def folder(args, check: bool) -> Path:
+    """results/pilot/<model>/[<label>/][check/]"""
+    return paths.RESULTS / "pilot" / args.model / args.label / ("check" if check else "")
+
+
+def needs_check(args) -> bool:
+    """--check always; --check-first only until the session has its first measurement."""
+    f = folder(args, False) / "energy.jsonl"
+    return args.check or (args.check_first and not (f.exists() and f.stat().st_size))
+
+
 class Pilot:
     def __init__(self, args, out: Path, check: bool, meter=None):
         self.args, self.out, self.spec, self.meter = args, out, vlm.MODELS[args.model], meter
@@ -148,6 +166,7 @@ class Pilot:
         state = system_state()
         state.pop("power", None)
         state["llama.cpp"] = vlm.server_version(self.server)
+        state["llama.cpp threads"] = self.args.threads or "default"
         if self.dev.type == "mps" and "4bit" in self.args.precisions:
             state["bitsandbytes_kernels"] = vlm.metal_kernels()
         if state.get("on_ac_power") is False:
@@ -176,7 +195,7 @@ class Pilot:
         runtime, precision = setting.split(":")
         t0 = time.perf_counter()
         if runtime == "llama":
-            r = vlm.LlamaRunner(self.spec, precision, self.out / "console_server.log")
+            r = vlm.LlamaRunner(self.spec, precision, self.out / "console_server.log", self.args.threads)
             if self.dev.type != "cpu" and not r.on_gpu:
                 r.close()
                 sys.exit("llama.cpp does not use the GPU here, so its energy could not be compared. Stopped.")
@@ -218,6 +237,14 @@ class Pilot:
             print(f"    impossible counter reading, attempt {attempt}", flush=True)
         return rows, {**e, "attempts": attempt, "suspect": bad}
 
+    def rest(self):
+        """The pause before an energy window, longer (by up to 3 minutes) while other programs keep the processor busy."""
+        time.sleep(self.n["pause"])
+        for _ in range(18):
+            if background_cpu() < 50:
+                break
+            time.sleep(10)
+
     @staticmethod
     def verify(rows: list[dict], what: str, length: int | None = None):
         if any(r["cached"] or r["processed"] != r["prompt_tokens"] for r in rows):
@@ -244,7 +271,7 @@ class Pilot:
                     kinds = [("first", 1), ("long", self.n["length"])]
                     random.Random(f"{rep}{setting}").shuffle(kinds)
                     for kind, length in kinds:
-                        time.sleep(self.n["pause"])
+                        self.rest()
                         rows, e = self.measured(
                             lambda: [r.generate(p, PROMPTS["long"], length, forced=True) for p in pngs])
                         self.verify(rows, f"{label(setting, self.setup)}, {kind}", length)
@@ -593,7 +620,7 @@ def download(spec: dict, precisions: list[str]):
 
 
 def session(args, check: bool, meter=None) -> tuple[Pilot, dict | None]:
-    out = paths.RESULTS / "pilot" / args.model / ("check" if check else "")
+    out = folder(args, check)
     out.mkdir(parents=True, exist_ok=True)
     RunLock(out / ".lock")
     if check:  # a check always starts from nothing
@@ -622,6 +649,8 @@ def main():
     ap.add_argument("--check-first", action="store_true", help="the check, then the full run if it passes")
     ap.add_argument("--download", action="store_true", help="fetch the weights and stop")
     ap.add_argument("--allow-gpu-only-energy", action="store_true", help="run without the password (GPU energy only)")
+    ap.add_argument("--label", default="", help="own results folder for another session, for example one_thread")
+    ap.add_argument("--threads", type=int, default=None, help="llama.cpp's processor threads (default: its own choice)")
     ap.add_argument("--device", default=None)
     args = ap.parse_args()
     args.precisions = [p for p in ("16bit", "8bit", "4bit") if p == "16bit" or p in args.precisions]
@@ -630,7 +659,7 @@ def main():
     for sig in (signal.SIGTERM, signal.SIGHUP):  # closing the window pauses like Ctrl+C
         signal.signal(sig, signal.default_int_handler)
     meter = None
-    if args.check or args.check_first:
+    if needs_check(args):
         P, R = session(args, True)
         bad = check_result(P, R)
         if bad:
