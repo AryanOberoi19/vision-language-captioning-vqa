@@ -1,0 +1,5 @@
+{
+ "torch_16bit": "fp16",
+ "control": "bf16",
+ "fp16_scores_finite": true
+}

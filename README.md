@@ -28,14 +28,17 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 | 4b | `scripts/04_select_lr.py`: learning-rate selection (Flickr8k LoRA sweep, full fine-tuning check, COCO + VQA pilot), rules fixed in advance | done 30 Sep: LoRA and frozen 1e-3, full fine-tuning 3e-4 (`results/lr_selection/summary.md`) |
 | 5 | `greenvl/decode.py`, `greenvl/metrics.py`, `greenvl/chair.py`, `greenvl/vqa_metrics.py`, `scripts/05_evaluate.py`: decoding (greedy, beam 3, beam 5) and evaluation: BLEU-4, CIDEr, SPICE, CLIPScore, CHAIR, VQA accuracy, VQA-CE, each with a 95 % bootstrap interval | done 30 Sep; checked on the 1e-3 pilot (`results/eval/`) |
 | 6 | `scripts/06_encoder_check.py`, `scripts/07_reference_run.py`: encoder check (ViT-L/14 vs ViT-B/32, quarter-epoch pilots, rule fixed in advance), then the reference run on COCO + VQA v2 | encoder check done 2 Oct: ViT-L/14 (`results/encoder_check/summary.md`); seed 0 done 2 Oct, 3 epochs (`results/reference/`); seeds 1-2 deferred |
+| 6c | `scripts/07_reference_run.py --cooldown-to 5`: two more epochs with the learning rate falling to zero | done 10 Dec: val CIDEr 115.6 and VQA accuracy 61.2, against 110.5 and 57.7 after 3 epochs. This 5-epoch model (run `..._cooldown5`, checkpoint `epoch_04`) is the reference from then on (`greenvl/paths.py`) |
 | 7 | `greenvl/inference.py`, `scripts/08_measure_inference.py`: energy, latency, memory, size and FLOPs per caption and per answer at batch 1 (idle subtraction, 5 repetitions, randomised order) | done 3 Oct for the reference model, FP32 (`results/inference/`) |
 | 8 | `greenvl/precision.py`, `scripts/09_evaluate_variants.py`, `scripts/10_measure_variants.py`: inference-side sweep on the trained model, precision (FP16, INT8, NF4 on encoder, decoder, both) and caption decoding (greedy, beam 3, beam 5); accuracy on Karpathy test, cost measured component by component. Training-side factors dropped on 2 Oct (one trained configuration) | done 3 Oct (`results/variants/<run>/epoch_02/summary.md`) |
 | 9 | `greenvl/showtell.py`, `scripts/13_baseline.py`: CNN-LSTM baseline (Show and Tell over frozen ResNet-50 features): features, training with validation CIDEr per epoch, Karpathy test evaluation, inference cost next to the FP32 reference | done 6 Oct: test CIDEr 93.1, 0.095x FP32's energy per caption (`results/baseline/showtell_resnet50_s0/summary.md`) |
 | 10 | `greenvl/analysis.py`, `scripts/11_analysis.py`: frontiers with paired-bootstrap dominance (RQ1), CHAIR by length and grounding score (RQ2), retention ratios and Wilcoxon test (RQ3), occlusion maps, batch-1 vs batch-64 check | done 3 Oct (`results/analysis/<run>/epoch_02/`) |
 | 10b | `scripts/12_vizwiz.py`: VizWiz-Captions val zero-shot, FP32 and the step-10 frontier configurations | run 5 Oct (`results/vizwiz/<run>/epoch_02/`) |
 | 10c | `greenvl/wordlevel.py`, `scripts/16_word_level.py`: word-level test: which objects a setting stops naming, how sure the model was of them, and whether random noise in the weights does the same | done 24 Dec (`results/word_level/<run>/epoch_04/word_level.md`) |
-| 8b | `colab/make_bundle.py`, `colab/colab_t4.ipynb`: step-8 inference cost on a Colab T4 (GPU energy only) | done 6 Oct (`results/variants/<run>/epoch_02_t4/`, `frontiers_t4*.md`) |
+| 15 | `scripts/15_downstream.py`: steps 7, 8, 10 and 10b and the baseline's cost again for the 5-epoch model, in one session | done 10 Dec: test CIDEr 115.2, VQA accuracy 61.1 (`results/*/<run>_cooldown5/epoch_04/`); the 3-epoch results stay under `epoch_02` |
+| 8b | `colab/make_bundle.py`, `colab/colab_t4.ipynb`: step-8 inference cost on a Colab T4 (GPU energy only) | done 6 Oct for the 3-epoch model (`results/variants/<run>/epoch_02_t4/`) and 10 Dec for the 5-epoch model (`epoch_04_t4/`); `frontiers_t4*.md` |
 | 11 | `scripts/14_demo.py`: local Gradio demo, captions and answers at any configuration with the latency and energy of each request next to the measured averages | done 6 Oct, tested on the Mac |
+| 12 | `greenvl/vlm.py`, `scripts/17_pilot.py`: pilot on an outside model, Qwen3-VL-2B, at 16 and 4 bits in PyTorch and llama.cpp | first session done 28 Dec (`results/pilot/qwen3-vl-2b/pilot.md`) |
 
 ## Running steps 1 and 2 (Mac Terminal)
 
@@ -169,15 +172,27 @@ Captions only, for FP32 and the step-10 frontier configurations (Both FP16: ener
 
 ```bash
 open scripts/word_level.command                    # a check on 32 images, then ~2.5 h, no password; Ctrl+C pauses, reopen to resume
-python scripts/16_word_level.py --parts report     # tables only, from the saved files
+python scripts/16_word_level.py --parts report     # tables only; needs the files of the parts below, some of which are not in git
 ```
 
 Follows single objects from FP32's captions to each other setting's: which are dropped, which come in, and how many of each are wrong (CHAIR's ground truth; an object counts once per caption). Results: `results/word_level/<run>/<checkpoint>/`: `word_level.md` and `.json`, `objects.csv` (one row per object FP32 names, with every measure and whether each setting dropped it), and the captions behind them. The rules for reading the result are at the top of the script and were fixed before the run. Parts:
 
 - `scores`: every token of the saved captions scored by the FP32 model, with the image, with the mean prefix, and with four other images that hold none of the same objects (`tokens_*.npz`, not in git).
-- `samples`: 50 captions per image sampled from the FP32 model at temperature 1; the share that names an object measures how sure the model is of it.
+- `samples`: 50 captions per image sampled from the FP32 model at temperature 1; the share that names an object measures how sure the model is of it (`samples.json.gz`, not in git; the shares are in `objects.csv`).
 - `noise`: captions from the FP16 model with the NF4-rounded weights, and with Gaussian noise as large as the NF4 rounding error, in exactly the layers NF4 quantizes.
-- `repeats`: captions of all 5,000 test images at batch 1 for FP32, Both FP16, Both INT8 and Both NF4; compared with batch 64, they show how much changes through numerical noise alone.
+- `repeats`: captions of all 5,000 test images at batch 1 for FP32, Both FP16, Both INT8 and Both NF4; compared with batch 64, they show how much changes through numerical noise alone. FP32's are the same 5,000 captions as at batch 64, so they are not in git.
+
+## Step 12: pilot on an outside model (Mac Terminal)
+
+```bash
+brew install llama.cpp                             # once
+open scripts/pilot.command                         # 9.6 GB of weights (once), password, a check on 4 pictures, then ~1.5 h; Ctrl+C pauses, reopen to resume
+python scripts/17_pilot.py --parts report          # tables only, from the saved files
+```
+
+Qwen3-VL-2B-Instruct in PyTorch (FP16, and NF4 from bitsandbytes) and in llama.cpp (its F16 and Q4_K_M files), greedy decoding, one picture at a time; only the language part changes precision. It asks whether both programs give the same answers at 16 bits, whether 4 bits save energy per token in each, and how long one setting takes. The rules for reading the result are at the top of the script and were fixed before the run. Results: `results/pilot/qwen3-vl-2b/`: `pilot.md` and `.json`, `energy.jsonl` (every window), `captions.jsonl` (every answer), `sessions.jsonl` (software and weight versions).
+
+llama.cpp's energy per picture is too high in this first session. It ran with its default of 8 processor threads, which work for 1.4 processor-seconds while one picture is read; with one thread it is 0.03, at the same speed and with the same answers. The energy per token is not affected.
 
 ## Second platform: Colab T4 (inference cost)
 
@@ -185,7 +200,7 @@ Follows single objects from FP32's captions to each other setting's: which are d
 python colab/make_bundle.py     # on the Mac: ../colab/<run>_<checkpoint>/greenvl_t4_bundle.zip (~280 MB) + colab_t4.ipynb
 ```
 
-Upload both files to `My Drive/greenvl_t4/` in Google Drive, open `colab_t4.ipynb` in Colab with a T4 runtime and run its cells: GPU check, Drive mount, unpack (code and images on Colab's disk, results on Drive), libraries (Mac versions except PyTorch), energy-counter and INT8/NF4 checks, an 8-item smoke test, then `10_measure_variants.py --label epoch_02_t4` (3 repetitions; roughly 2-4 h). Energy is NVML's board counter, GPU only, so the T4 has its own frontier. A disconnect loses at most one window: re-run cells 1-4 and the measurement cell. Afterwards copy `results/variants/<run>/epoch_02_t4/` from Drive to the Mac and run `11_analysis.py --platform t4 --platform-name "Colab T4" --parts frontier batch --energy results/variants/<run>/epoch_02_t4/energy.json` (the T4 frontier uses the Mac's full-test accuracy; `batch_check_t4.md` scores the T4's batch-1 outputs against it).
+Upload both files to `My Drive/greenvl_t4_5epoch/` in Google Drive, open `colab_t4.ipynb` in Colab with a T4 runtime and run its cells: GPU check, Drive mount, unpack (code and images on Colab's disk, results on Drive), libraries (Mac versions except PyTorch), energy-counter and INT8/NF4 checks, an 8-item smoke test, then `10_measure_variants.py --label epoch_04_t4` (3 repetitions; roughly 2-4 h). Energy is NVML's board counter, GPU only, so the T4 has its own frontier. A disconnect loses at most one window: re-run cells 1-4 and the measurement cell. Afterwards copy `results/variants/<run>/epoch_04_t4/` from Drive to the Mac and run `11_analysis.py --platform t4 --platform-name "Colab T4" --parts frontier batch --energy results/variants/<run>/epoch_04_t4/energy.json` (the T4 frontier uses the Mac's full-test accuracy; `batch_check_t4.md` scores the T4's batch-1 outputs against it).
 
 ## Step 9: CNN-LSTM baseline (Mac Terminal)
 

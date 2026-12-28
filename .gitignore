@@ -23,11 +23,17 @@ console*.log
 # Analysis caches (per-image scores, mean prefixes; rebuilt by scripts/11_analysis.py)
 results/analysis/**/cache/
 
-# Word-level test: per-token scores (21 MB; rebuilt by scripts/16_word_level.py --parts scores, ~11 min) and the
-# 32-image check
+# Word-level test: per-token scores (21 MB; rebuilt by scripts/16_word_level.py --parts scores, ~11 min), the choice of
+# other images, the sampled captions (rebuilt by --parts samples; the share per object is in objects.csv), the FP32
+# captions at batch 1 (the same as the published ones at batch 64) and the 32-image check
 results/word_level/**/*.npz
 results/word_level/**/*.npy
+results/word_level/**/samples.json.gz
+results/word_level/**/repeats_fp32.json
 results/word_level/**/*_check/
+
+# Pilot: the 4-picture check
+results/pilot/**/check/
 
 # PTB-tokenised COCO training captions (34 MB; rebuilt by scripts/13_baseline.py when missing)
 results/baseline/coco_train_ptb.json

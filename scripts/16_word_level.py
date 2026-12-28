@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Word-level test of the captions (journal paper, step 1).
+"""Step 10c: word-level test of the captions.
 
     open scripts/word_level.command                      # Terminal window: quick check, then the full run; no password
     python scripts/16_word_level.py --check              # 32 images, separate folder: does everything run here?
@@ -27,7 +27,7 @@ Parts (results/word_level/<run>/<checkpoint>/):
            real NF4 run), Gaussian noise of the size of the NF4 error in each block of 64 weights (block; 3 seeds, and
            half and double size), and the same with one size per layer (tensor). noise_<kind>_x<scale>_s<seed>.json
   repeats  Captions at batch 1, image file to text, as in the energy runs, for both parts at NF4, FP32, FP16 and INT8,
-           all 5,000 images. The paper needs these captions in any case. repeats_<setting>.json
+           all 5,000 images. repeats_<setting>.json
   report   word_level.md, word_level.json, objects.csv (one row per object named by FP32, with every measure and
            whether each setting dropped it).
 
