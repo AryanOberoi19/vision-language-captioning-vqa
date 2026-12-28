@@ -23,7 +23,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 | 1 | `setup_env.sh`, `scripts/00_check_env.py`: environment, capability checks, throughput and grid-cost estimate | done 27 Sep (`results/env/`) |
 | 1b | `scripts/00b_energy_check.py`: energy counters per component, idle vs CPU vs GPU load, optional powermetrics cross-check | done 27 Sep; counters agree with powermetrics within ~3-4 % under load; first window after start-up discarded |
 | 2 | `scripts/01_build_splits.py`: Karpathy splits, reference files, VQA / VQA-CE / VizWiz subsets | done 29 Sep; all counts checked |
-| 3 | `scripts/02_extract_features.py`: CLIP embeddings for the three encoders (139,037 images each), with time and energy | ViT-B/32 Flickr8k and COCO done 30 Sep; ViT-L/14 COCO done 2 Oct; ViT-L/14 VizWiz val at FP32, FP16, INT8 and NF4 done 4-5 Oct; ResNet-50 COCO (baseline) to run |
+| 3 | `scripts/02_extract_features.py`: CLIP embeddings for the three encoders (139,037 images each), with time and energy | ViT-B/32 Flickr8k and COCO done 30 Sep; ViT-L/14 COCO done 2 Oct; ViT-L/14 VizWiz val at FP32, FP16, INT8 and NF4 done 4-5 Oct; ResNet-50 COCO (baseline) done 6 Oct |
 | 4 | `greenvl/data.py`, `scripts/03_train.py`: tokenisation, one-task-per-batch mixing, training with resumable checkpoints, validation loss and energy per epoch | f8k_lr1e-4 done 29 Sep (3 epochs) |
 | 4b | `scripts/04_select_lr.py`: learning-rate selection (Flickr8k LoRA sweep, full fine-tuning check, COCO + VQA pilot), rules fixed in advance | done 30 Sep: LoRA and frozen 1e-3, full fine-tuning 3e-4 (`results/lr_selection/summary.md`) |
 | 5 | `greenvl/decode.py`, `greenvl/metrics.py`, `greenvl/chair.py`, `greenvl/vqa_metrics.py`, `scripts/05_evaluate.py`: decoding (greedy, beam 3, beam 5) and evaluation: BLEU-4, CIDEr, SPICE, CLIPScore, CHAIR, VQA accuracy, VQA-CE, each with a 95 % bootstrap interval | done 30 Sep; checked on the 1e-3 pilot (`results/eval/`) |
@@ -38,7 +38,7 @@ Training and measurement run on one MacBook Pro (M4 Pro), on its GPU through PyT
 | 15 | `scripts/15_downstream.py`: steps 7, 8, 10 and 10b and the baseline's cost again for the 5-epoch model, in one session | done 10 Dec: test CIDEr 115.2, VQA accuracy 61.1 (`results/*/<run>_cooldown5/epoch_04/`); the 3-epoch results stay under `epoch_02` |
 | 8b | `colab/make_bundle.py`, `colab/colab_t4.ipynb`: step-8 inference cost on a Colab T4 (GPU energy only) | done 6 Oct for the 3-epoch model (`results/variants/<run>/epoch_02_t4/`) and 10 Dec for the 5-epoch model (`epoch_04_t4/`); `frontiers_t4*.md` |
 | 11 | `scripts/14_demo.py`: local Gradio demo, captions and answers at any configuration with the latency and energy of each request next to the measured averages | done 6 Oct, tested on the Mac |
-| 12 | `greenvl/vlm.py`, `scripts/17_pilot.py`: pilot on an outside model, Qwen3-VL-2B, at 16 and 4 bits in PyTorch and llama.cpp | first session done 28 Dec (`results/pilot/qwen3-vl-2b/pilot.md`); second session, with one processor thread in llama.cpp, to run |
+| 12 | `greenvl/vlm.py`, `scripts/17_pilot.py`: pilot on an outside model, Qwen3-VL-2B, at 16 and 4 bits in PyTorch and llama.cpp | done 28 Dec in two sessions: `results/pilot/qwen3-vl-2b/one_thread/pilot.md` (llama.cpp with one processor thread; use this one) and `results/pilot/qwen3-vl-2b/pilot.md` (its default of 8 threads) |
 
 ## Running steps 1 and 2 (Mac Terminal)
 
@@ -47,7 +47,7 @@ cd path/to/this/repository
 bash setup_env.sh
 conda activate greenvl
 
-python scripts/01_build_splits.py        # already run; ~20 s, ends with "All checks passed."
+python scripts/01_build_splits.py        # ~20 s, ends with "All checks passed."
 python scripts/00_check_env.py           # ~10-15 min; downloads GPT-2, GPT-2 medium and three CLIP models (~5 GB)
 sudo -v && python scripts/00b_energy_check.py --powermetrics   # ~1.5 min; checks the energy counters
 ```
@@ -63,7 +63,7 @@ python scripts/02_extract_features.py --encoder all                   # ~2-2.5 h
 
 Features go to `../Datasets/features/<encoder>/<set>.pt`; time and energy per set to `results/features/`.
 
-## Step 4 (Mac Terminal, when we start training)
+## Step 4: training (Mac Terminal)
 
 ```bash
 python scripts/02_extract_features.py --encoder ViT-B/32 --sets flickr8k                            # ~1-2 min
@@ -74,7 +74,7 @@ Runs write to `results/runs/<run-name>/` (config, log.jsonl, one `epoch_NN.pt` p
 
 To add epochs to a run, re-run it with a larger `--epochs` under the same `--run-name`: it continues from its last epoch, and the result is identical to having asked for that many epochs from the start. This holds for the default constant learning rate after warm-up; a `--schedule linear` run cannot be extended.
 
-Training defaults, to be fixed on Flickr8k: AdamW, learning rate 1e-4, weight decay 0.01, linear warm-up over 0.2 of an epoch then constant, gradient clipping 1.0, batch 64, fp32.
+Training defaults: AdamW, learning rate 1e-4, weight decay 0.01, linear warm-up over 0.2 of an epoch then constant, gradient clipping 1.0, batch 64, fp32. Step 4b replaced the learning rate: 1e-3 for LoRA and the frozen decoder, 3e-4 for full fine-tuning.
 
 ## Step 4b: learning-rate selection (Mac Terminal)
 
@@ -193,7 +193,18 @@ python scripts/17_pilot.py --parts report          # tables only, from the saved
 
 Qwen3-VL-2B-Instruct in PyTorch (FP16, and NF4 from bitsandbytes) and in llama.cpp (its F16 and Q4_K_M files), greedy decoding, one picture at a time; only the language part changes precision. It asks whether both programs give the same answers at 16 bits, whether 4 bits save energy per token in each, and how long one setting takes. The rules for reading the result are at the top of the script and were fixed before the run. Results: `results/pilot/qwen3-vl-2b/`: `pilot.md` and `.json`, `energy.jsonl` (every window), `captions.jsonl` (every answer), `sessions.jsonl` (software and weight versions).
 
-llama.cpp's energy per picture is too high in this first session. It ran with its default of 8 processor threads, which work for 1.4 processor-seconds while one picture is read; with one thread it is 0.03, at the same speed and with the same answers. The energy per token is not affected. The second session repeats everything with one thread; its results go to `one_thread/`.
+llama.cpp's energy per picture is too high in the first session (14.8 J at 16 bits). It ran with its default of 8 processor threads, which work for 1.4 processor-seconds while one picture is read; with one thread it is 0.03. The second session (`one_thread/`) repeats everything with one thread: 9.4 J per picture, at the same speed, and all 1,400 answers are the same as in the first. The energy per token is not affected.
+
+Second session, above idle:
+
+| Setting | J per picture | J per token | One sentence, J | Detailed description, J |
+|---|---|---|---|---|
+| PyTorch FP16 | 7.5 | 0.291 | 17.1 | 105.7 |
+| PyTorch NF4 | 8.6 | 0.240 | 16.2 | 83.0 |
+| llama.cpp F16 | 9.4 | 0.333 | 19.7 | 119.2 |
+| llama.cpp Q4_K_M | 9.4 | 0.158 | 15.4 | 52.8 |
+
+4 bits save 17 to 18 % per token in PyTorch and 52 to 53 % in llama.cpp, in every repetition.
 
 ## Second platform: Colab T4 (inference cost)
 
